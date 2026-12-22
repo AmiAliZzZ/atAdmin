@@ -1,3 +1,7 @@
+<!--
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+-->
 NOTE: mesmo arquivo da pasta ~/Desktop/PROGRAMMING/txAdmin-newDatabase
 
 ## FIXME: i just found out two players in the same server can have the same license, and doesn't seem to be just cl2, please investigate and check the logic below.

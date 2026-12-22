@@ -1,3 +1,7 @@
+<!--
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+-->
 # Logging Extra Data
 
 This feature allows you to add logging for custom commands like `/car` and `/tp`.  

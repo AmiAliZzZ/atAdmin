@@ -1,3 +1,7 @@
+<!--
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+-->
 # Custom Discord Status Embed
 
 ![example discord embed](https://forum-cfx-re.akamaized.net/original/5X/b/c/e/b/bceb61b4b506f0bfcc7429695e3e4c1699845605.png)

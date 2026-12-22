@@ -1,3 +1,7 @@
+<!--
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+-->
 # Logging
 In version v4.6.0, **txAdmin** added support for persistent logging with file rotate, meaning you will have an organized folder (`txData/<profile>/logs/`) containing your log files up to a maximum size and number of days.
 

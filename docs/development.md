@@ -1,3 +1,7 @@
+<!--
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+-->
 # txAdmin Development
 If you are interested in development of txAdmin, this short guide will help setup your environment. 
 Before starting, please make sure you are familiar with the basics of NodeJS & ecosystem.

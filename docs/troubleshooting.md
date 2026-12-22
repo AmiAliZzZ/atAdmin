@@ -1,3 +1,7 @@
+<!--
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+-->
 # Troubleshooting
 
 First and foremost check if you are using the most recent version of txAdmin and that you followed the installation instructions.
