@@ -1,8 +1,10 @@
-'use strict';
 /*
- * DBEngine - internal, zero-dependency, in-memory SQL database with disk persistence.
- * Used by the txAdmin "Database" page. Nothing here needs MySQL/MariaDB/SQLite.
- */
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
+'use strict';
+
+
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -11,7 +13,7 @@ let CURRENT_DB = 'dbengine';
 class SQLError extends Error {}
 const fail = (m) => { throw new SQLError(m); };
 
-/* ------------------------------------------------------------------ tokenizer */
+ 
 const ID_RE = /[A-Za-z_\u0080-\uffff][\w$\u0080-\uffff]*/y;
 const NUM_RE = /(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/y;
 const HEX_RE = /0[xX][0-9a-fA-F]+/y;
@@ -81,7 +83,7 @@ function* statements(sql) {
     if (toks.length) yield { toks, src: sql, from: toks[0].s, to: toks[toks.length - 1].e };
 }
 
-/* ------------------------------------------------------------------ parser */
+ 
 const RESERVED = new Set(['SELECT', 'FROM', 'WHERE', 'GROUP', 'ORDER', 'HAVING', 'LIMIT', 'OFFSET', 'JOIN', 'INNER', 'LEFT', 'RIGHT', 'CROSS', 'OUTER', 'ON', 'UNION', 'SET', 'VALUES', 'AND', 'OR', 'NOT', 'AS', 'INTO', 'USING', 'NATURAL', 'FOR', 'DUPLICATE']);
 const AGG = new Set(['COUNT', 'SUM', 'AVG', 'MIN', 'MAX', 'GROUP_CONCAT']);
 
@@ -103,7 +105,7 @@ class Parser {
         if (!t || t.k !== 'id') { this.i--; this.err('expected identifier'); }
         return t.v;
     }
-    /* table name, optionally db-qualified (db.table -> table) */
+     
     tableName() {
         let n = this.ident();
         if (this.isOp('.')) { this.i++; n = this.ident(); }
@@ -113,7 +115,7 @@ class Parser {
     ifNotExists() { if (this.isKw('IF') && this.isKwAt(1, 'NOT') && this.isKwAt(2, 'EXISTS')) { this.i += 3; return true; } return false; }
     done() { if (!this.end()) this.err('unexpected token'); }
 
-    /* ---------------- statements ---------------- */
+     
     statement() {
         const t = this.peek();
         if (!t || t.k !== 'id') this.err('expected a statement');
@@ -152,7 +154,7 @@ class Parser {
         this.err('unsupported SHOW');
     }
 
-    /* ---------------- SELECT ---------------- */
+     
     select() {
         this.expectKw('SELECT');
         const s = { type: 'select', distinct: false, cols: [], from: null, joins: [], where: null, group: [], having: null, order: [], limit: null, offset: 0, union: null };
@@ -229,7 +231,7 @@ class Parser {
         return { table, alias };
     }
 
-    /* ---------------- expressions ---------------- */
+     
     expr() { return this.or(); }
     or() { let l = this.and(); while (this.isKw('OR') || this.isOp('||')) { this.i++; l = { n: 'bin', op: 'OR', l, r: this.and() }; } return l; }
     and() { let l = this.not(); while (this.isKw('AND') || this.isOp('&&')) { this.i++; l = { n: 'bin', op: 'AND', l, r: this.not() }; } return l; }
@@ -332,7 +334,7 @@ class Parser {
             this.i++; tbl = col;
             const c2 = this.next(); if (!c2 || c2.k !== 'id') { this.i--; this.err('expected column name'); }
             col = c2.v;
-            if (this.isOp('.')) { this.i++; tbl = col; const c3 = this.next(); col = c3.v; } // db.table.col
+            if (this.isOp('.')) { this.i++; tbl = col; const c3 = this.next(); col = c3.v; } 
         }
         return { n: 'col', t: tbl, c: col };
     }
@@ -345,7 +347,7 @@ class Parser {
         return node;
     }
 
-    /* ---------------- INSERT / UPDATE / DELETE ---------------- */
+     
     insert() {
         const verb = this.next().u;
         const st = { type: 'insert', replace: verb === 'REPLACE', ignore: false, table: null, cols: null, rows: null, sel: null, dup: null };
@@ -403,7 +405,7 @@ class Parser {
         return st;
     }
 
-    /* ---------------- DDL ---------------- */
+     
     create() {
         this.i++;
         const temp = this.eatKw('TEMPORARY');
@@ -425,7 +427,7 @@ class Parser {
             if (!this.eatOp(',')) break;
         }
         this.expectOp(')');
-        // table options
+        
         while (!this.end()) {
             if (this.isKw('AUTO_INCREMENT')) { this.i++; this.eatOp('='); const v = this.next(); if (v && v.k === 'num') st.auto = v.v; continue; }
             this.i++;
@@ -542,7 +544,7 @@ class Parser {
         this.done();
         return st;
     }
-}/* ------------------------------------------------------------------ value helpers */
+} 
 const NUMSTR = /^\s*[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i;
 const DEFAULT = Symbol('default');
 
@@ -685,7 +687,7 @@ const FN = {
     SIGN: (a) => a[0] == null ? null : Math.sign(toNum(a[0])), ISNULL: (a) => a[0] == null ? 1 : 0,
 };
 
-/* ------------------------------------------------------------------ Table */
+ 
 class Table {
     constructor(name, cols) {
         this.name = name; this.cols = cols; this.rows = new Map(); this.nextRid = 1; this.auto = 1; this.indexes = [];
@@ -795,7 +797,7 @@ function colFromDef(d) {
     return { name: d.name, type: d.type, kind: kindOf(d.type), notnull: !!d.notnull, def: d.def, auto: !!d.auto, onUpdateNow: !!d.onUpdateNow };
 }
 
-/* ------------------------------------------------------------------ Engine */
+ 
 class DBEngine {
     constructor(dir, opts = {}) {
         this.dir = dir; this.tdir = path.join(dir, 'tables'); this.bdir = path.join(dir, 'backups');
@@ -806,11 +808,11 @@ class DBEngine {
         this.settings = null; this.fresh = false;
     }
 
-    /* ---------- persistence ---------- */
+     
     load() {
         fs.mkdirSync(this.tdir, { recursive: true }); fs.mkdirSync(this.bdir, { recursive: true });
         let meta = null;
-        try { meta = JSON.parse(fs.readFileSync(path.join(this.dir, 'meta.json'), 'utf8')); } catch (e) { /* first run */ }
+        try { meta = JSON.parse(fs.readFileSync(path.join(this.dir, 'meta.json'), 'utf8')); } catch (e) {   }
         this.fresh = !meta;
         this.settings = Object.assign(this.defaults(), meta && meta.settings || {});
         CURRENT_DB = this.settings.dbName;
@@ -851,7 +853,7 @@ class DBEngine {
     flush() {
         const t0 = Date.now();
         try {
-            for (const n of this.dropped) { try { fs.unlinkSync(this.tfile(n)); } catch (e) { /* gone */ } }
+            for (const n of this.dropped) { try { fs.unlinkSync(this.tfile(n)); } catch (e) {   } }
             this.dropped.clear();
             for (const n of this.dirty) {
                 const t = this.tables.get(n);
@@ -864,7 +866,7 @@ class DBEngine {
     }
     shutdown() { if (this.timer) { clearTimeout(this.timer); this.timer = null; } this.flush(); }
 
-    /* ---------- schema helpers ---------- */
+     
     tbl(name) {
         const t = this.tables.get(String(name).toLowerCase());
         if (!t) fail(`Table '${name}' doesn't exist`);
@@ -883,7 +885,7 @@ class DBEngine {
         this.schedule();
     }
 
-    /* ---------- low level row ops (with undo) ---------- */
+     
     _ins(t, rid, row) {
         t.rows.set(rid, row); t.idxAdd(rid, row); this.markDirty(t);
         if (this.undo) this.undo.push(() => { t.idxDel(rid, row); t.rows.delete(rid); });
@@ -899,7 +901,7 @@ class DBEngine {
         if (this.undo) this.undo.push(() => { t.idxDel(rid, nrow); t.rows.set(rid, old); t.idxAdd(rid, old); });
     }
 
-    /* ---------- expression compiler ---------- */
+     
     resolveCol(scope, tbl, c) {
         const lc = c.toLowerCase(), lt = tbl ? tbl.toLowerCase() : null;
         let found = null;
@@ -1025,7 +1027,7 @@ class DBEngine {
         }
     }
 
-    /* ---------- index-assisted row picking ---------- */
+     
     pick(t, where, alias) {
         if (!where || t.indexes.length === 0) return null;
         const conj = flatAnd(where, []);
@@ -1062,7 +1064,7 @@ class DBEngine {
             }
         }
         return null;
-    }/* ---------- statement runner ---------- */
+    } 
     exec(sql, params, opts = {}) {
         params = params || [];
         const out = []; let n = 0, poff = 0;
@@ -1108,7 +1110,7 @@ class DBEngine {
             return res;
         } catch (e) {
             const u = this.undo; this.undo = null;
-            if (u) for (let i = u.length - 1; i >= 0; i--) { try { u[i](); } catch (x) { /* best effort */ } }
+            if (u) for (let i = u.length - 1; i >= 0; i--) { try { u[i](); } catch (x) {   } }
             throw e;
         }
     }
@@ -1152,7 +1154,7 @@ class DBEngine {
         }
     }
 
-    /* ---------- SELECT ---------- */
+     
     sourceOf(ref) {
         if (ref.sub) {
             const r = this.runSelect(ref.sub);
@@ -1167,7 +1169,7 @@ class DBEngine {
         const t = this.tbl(ref.table);
         return { alias: ref.alias || t.name, t };
     }
-    /* minimal INFORMATION_SCHEMA (tables / columns / statistics / schemata) so migration scripts that probe the schema work */
+     
     infoSchema(name) {
         const n = name.toLowerCase();
         const db = this.settings.dbName;
@@ -1210,14 +1212,14 @@ class DBEngine {
         for (const j of s.joins) { const src = this.sourceOf(j); src.join = j; sources.push(src); }
         const scope = { sources, aliases: null };
 
-        /* fast path: SELECT COUNT(*) FROM t */
+         
         if (sources.length === 1 && !s.where && !s.group.length && !s.having && !s.distinct && s.cols.length === 1 && s.cols[0].e && s.cols[0].e.n === 'fn' && s.cols[0].e.name === 'COUNT' && s.cols[0].e.star && !s.order.length) {
             const nm = s.cols[0].alias || s.cols[0].label;
             const rows = [[sources[0].t.rows.size]];
             return { columns: [nm], rows: s.offset ? [] : (s.limit === 0 ? [] : rows) };
         }
 
-        /* select list */
+         
         const items = [];
         for (const c of s.cols) {
             if (c.star) {
@@ -1235,7 +1237,7 @@ class DBEngine {
         scope.aliases = new Map();
         for (const it of items) if (it.name) scope.aliases.set(String(it.name).toLowerCase(), it.fn);
 
-        /* USING -> ON */
+         
         sources.forEach((src, i) => {
             if (i > 0 && src.join && src.join.on && src.join.on.n === 'using') {
                 let on = null;
@@ -1260,7 +1262,7 @@ class DBEngine {
         const hasLimit = s.limit !== null && s.limit !== undefined;
         const early = (!grouped && !s.order.length && !s.distinct && hasLimit && sources.length <= 1) ? (s.offset + s.limit) : Infinity;
 
-        /* gather rows */
+         
         let envs = [];
         if (sources.length === 0) envs = [[]];
         else {
@@ -1281,7 +1283,7 @@ class DBEngine {
             }
         }
 
-        /* group / aggregate */
+         
         let recs;
         if (grouped) {
             const gfns = s.group.map((g) => {
@@ -1394,7 +1396,7 @@ class DBEngine {
         return { type: 'rows', columns: ['id', 'select_type', 'table', 'type', 'key', 'extra', 'rows'], rows };
     }
 
-    /* ---------- INSERT ---------- */
+     
     defaultOf(c) {
         if (c.def === undefined) return undefined;
         if (c.def.now) return fmtDate();
@@ -1458,7 +1460,7 @@ class DBEngine {
         return this.ok(affected, { insertId: lastId, message: `${affected} row(s) affected` });
     }
 
-    /* ---------- UPDATE / DELETE ---------- */
+     
     matching(t, alias, whereAst, order, limit) {
         const scope = { sources: [{ alias, t }] };
         const where = whereAst ? this.comp(whereAst, scope) : null;
@@ -1507,7 +1509,7 @@ class DBEngine {
         return this.ok(rids.length, { message: `${rids.length} row(s) deleted` });
     }
 
-    /* ---------- DDL ---------- */
+     
     doCreate(a) {
         const key = a.name.toLowerCase();
         if (this.tables.has(key)) { if (a.ifNot) return this.ok(0, { message: 'Table already exists (skipped)' }); fail(`Table '${a.name}' already exists`); }
@@ -1613,7 +1615,7 @@ class DBEngine {
         return this.ok(0, { message: 'Table altered' });
     }
 
-    /* ---------- SHOW ---------- */
+     
     doShow(a) {
         switch (a.what) {
             case 'tables': return { type: 'rows', columns: ['Tables_in_' + this.settings.dbName], rows: Array.from(this.tables.values()).map((t) => [t.name]).sort() };
@@ -1632,7 +1634,7 @@ class DBEngine {
             default: return { type: 'rows', columns: [], rows: [] };
         }
     }
-}/* ------------------------------------------------------------------ browse / edit / import / export */
+} 
 function parseCSV(text, delim) {
     if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
     if (!delim) {
@@ -1676,7 +1678,7 @@ function inferType(values) {
 }
 
 Object.assign(DBEngine.prototype, {
-    /* ---------- table browser ---------- */
+     
     browse(name, o = {}) {
         const t = this.tbl(name);
         const size = Math.max(1, Math.min(1000, Number(o.size) || 50));
@@ -1705,7 +1707,7 @@ Object.assign(DBEngine.prototype, {
     atomicOp(fn) {
         this.undo = [];
         try { const r = fn(); this.undo = null; return r; }
-        catch (e) { const u = this.undo; this.undo = null; for (let i = u.length - 1; i >= 0; i--) { try { u[i](); } catch (x) { /* ignore */ } } throw e; }
+        catch (e) { const u = this.undo; this.undo = null; for (let i = u.length - 1; i >= 0; i--) { try { u[i](); } catch (x) {   } } throw e; }
     },
     rowOp(name, op, a = {}) {
         const t = this.tbl(name);
@@ -1739,7 +1741,7 @@ Object.assign(DBEngine.prototype, {
         });
     },
 
-    /* ---------- export ---------- */
+     
     pickTables(names) {
         const all = Array.from(this.tables.values()).sort((a, b) => a.name.localeCompare(b.name));
         if (!names || !names.length) return all;
@@ -1784,7 +1786,7 @@ Object.assign(DBEngine.prototype, {
         return (o.bom ? '\ufeff' : '') + lines.join('\r\n') + '\r\n';
     },
 
-    /* ---------- import ---------- */
+     
     runScript(sql, o = {}) {
         const sum = { statements: 0, ok: 0, failed: 0, affected: 0, errors: [], ms: 0 };
         const t0 = Date.now();
@@ -1810,7 +1812,7 @@ Object.assign(DBEngine.prototype, {
         return sum;
     },
     insertObjects(t, rowsIn, mode, res) {
-        // rowsIn: array of plain objects keyed by column name
+        
         for (const obj of rowsIn) {
             try {
                 const provided = new Map();
@@ -1843,7 +1845,7 @@ Object.assign(DBEngine.prototype, {
         const t = new Table(name, cols);
         const pk = colDefs.filter((c) => c.pk).map((c) => c.name);
         if (pk.length) t.addIndex({ name: 'PRIMARY', cols: pk, unique: true, pk: true });
-        for (const ix of o.indexes || []) { try { if (!ix.pk) t.addIndex(ix); else if (!pk.length) t.addIndex(ix); } catch (e) { /* skip bad index */ } }
+        for (const ix of o.indexes || []) { try { if (!ix.pk) t.addIndex(ix); else if (!pk.length) t.addIndex(ix); } catch (e) {   } }
         const ac = cols.find((c) => c.auto);
         if (ac && !t.indexes.some((i) => i.cols[0] === ac.name)) t.addIndex({ name: ac.name, cols: [ac.name], unique: false });
         this.tables.set(key, t); this.markDirty(t); res.created.push(name);
@@ -1922,7 +1924,7 @@ Object.assign(DBEngine.prototype, {
         this.tables = new Map(); this.dirty.clear(); this.txSnap = null; this.schedule();
     },
 
-    /* ---------- backups ---------- */
+     
     backupCreate(label) {
         const ts = new Date(); const stamp = `${ts.getFullYear()}-${pad(ts.getMonth() + 1)}-${pad(ts.getDate())}_${pad(ts.getHours())}-${pad(ts.getMinutes())}-${pad(ts.getSeconds())}`;
         const safe = label ? '_' + String(label).replace(/[^\w\-]/g, '').slice(0, 24) : '';
@@ -1931,7 +1933,7 @@ Object.assign(DBEngine.prototype, {
         this.lastBackupAt = Date.now();
         const list = this.backupList();
         const keep = Math.max(1, this.settings.keepBackups || 10);
-        for (const b of list.slice(keep)) { if (!/_pre-restore|_keep/.test(b.name)) { try { fs.unlinkSync(path.join(this.bdir, b.name)); } catch (e) { /* ignore */ } } }
+        for (const b of list.slice(keep)) { if (!/_pre-restore|_keep/.test(b.name)) { try { fs.unlinkSync(path.join(this.bdir, b.name)); } catch (e) {   } } }
         return name;
     },
     backupList() {
@@ -1956,7 +1958,7 @@ Object.assign(DBEngine.prototype, {
         return null;
     },
 
-    /* ---------- settings / cfg ---------- */
+     
     updateSettings(j) {
         const s = this.settings; const e = [];
         const str = (v) => String(v === undefined || v === null ? '' : v).trim();
@@ -1979,11 +1981,11 @@ Object.assign(DBEngine.prototype, {
     },
     cfgLine() { return `set ${this.settings.cfgVar || 'mysql_connection_string'} "${this.connString()}"`; },
 
-    /* ---------- overview ---------- */
+     
     overview() {
         let rows = 0, disk = 0;
         const tables = Array.from(this.tables.values()).sort((a, b) => a.name.localeCompare(b.name)).map((t) => {
-            let bytes = 0; try { bytes = fs.statSync(this.tfile(t.name)).size; } catch (e) { /* not flushed yet */ }
+            let bytes = 0; try { bytes = fs.statSync(this.tfile(t.name)).size; } catch (e) {   }
             disk += bytes; rows += t.rows.size;
             return { name: t.name, rows: t.rows.size, cols: t.cols.length, indexes: t.indexes.length, auto: t.auto, bytes };
         });
@@ -1995,7 +1997,7 @@ Object.assign(DBEngine.prototype, {
     },
 });
 
-/* Insert or replace the DB convar inside a server.cfg text. Keeps line endings. */
+ 
 DBEngine.applyCfg = function (text, line, varName) {
     const eol = text.includes('\r\n') ? '\r\n' : '\n';
     const re = new RegExp('^[ \\t]*(?:set|setr|sets)[ \\t]+' + varName + '\\b.*$', 'gmi');

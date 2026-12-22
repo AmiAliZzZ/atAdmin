@@ -1,11 +1,10 @@
-'use strict';
 /*
- * DBEngine MySQL protocol server.
- * Lets oxmysql / mysql2 / mariadb connectors talk to the internal DBEngine over TCP
- * (default 127.0.0.1:3306) using the standard MySQL client/server protocol.
- * Zero dependencies. Supports: handshake v10 + mysql_native_password, COM_QUERY (text protocol,
- * multi-statement), prepared statements (binary protocol), COM_PING / INIT_DB / QUIT / RESET.
- */
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
+'use strict';
+
+
 const net = require('node:net');
 const crypto = require('node:crypto');
 
@@ -26,7 +25,7 @@ const LOCK_WAIT_MS = 30000;
 const sha1 = (...b) => { const h = crypto.createHash('sha1'); for (const x of b) h.update(x); return h.digest(); };
 const xor = (a, b) => { const o = Buffer.alloc(a.length); for (let i = 0; i < a.length; i++) o[i] = a[i] ^ b[i]; return o; };
 
-/* ------------------------------------------------------------------ encoding helpers */
+ 
 function lenInt(n) {
     if (typeof n === 'bigint') { const b = Buffer.alloc(9); b[0] = 0xfe; b.writeBigUInt64LE(n, 1); return b; }
     if (n < 251) return Buffer.from([n]);
@@ -61,7 +60,7 @@ class Reader {
         if (f === 0xfc) return this.u16();
         if (f === 0xfd) return this.u24();
         if (f === 0xfe) return Number(this.u64());
-        return null; // 0xfb NULL
+        return null; 
     }
     lenBytes() { const n = this.lenInt(); return n === null ? null : this.bytes(n); }
 }
@@ -89,7 +88,7 @@ function mapError(msg) {
     return [1105, 'HY000'];
 }
 
-/* ------------------------------------------------------------------ session / system query shims */
+ 
 const VARS = {
     version: SERVER_VERSION, version_comment: 'DBEngine (txAdmin internal)', version_compile_os: 'Win64', max_allowed_packet: 67108864,
     sql_mode: 'STRICT_TRANS_TABLES,NO_ENGINE_SUBSTITUTION', autocommit: 1, time_zone: 'SYSTEM', system_time_zone: 'UTC',
@@ -156,7 +155,7 @@ function countPlaceholders(sql) {
     return n;
 }
 
-/* ------------------------------------------------------------------ result set encoding */
+ 
 function inferColumns(columns, rows) {
     return columns.map((name, ci) => {
         let allInt = true, allNum = true, any = false;
@@ -192,7 +191,7 @@ function toText(v) {
     return String(v);
 }
 
-/* ------------------------------------------------------------------ prepared statement param decoding */
+ 
 function readTemporal(r, type) {
     const len = r.u8();
     if (len === 0) return type === T.DATE ? '0000-00-00' : '0000-00-00 00:00:00';
@@ -223,7 +222,7 @@ function readParam(r, type, unsigned) {
     }
 }
 
-/* ------------------------------------------------------------------ connection */
+ 
 class Conn {
     constructor(srv, sock, id) {
         this.srv = srv; this.sock = sock; this.id = id;
@@ -234,11 +233,11 @@ class Conn {
         this.switched = false; this.hasTx = false;
         sock.setNoDelay(true);
         sock.on('data', (d) => this.onData(d));
-        sock.on('error', () => { /* handled by close */ });
+        sock.on('error', () => {   });
         sock.on('close', () => this.onClose());
         this.sendHandshake();
     }
-    /* ----- framing ----- */
+     
     onData(d) {
         this.buf = this.buf.length ? Buffer.concat([this.buf, d]) : d;
         while (this.buf.length >= 4) {
@@ -254,7 +253,7 @@ class Conn {
             this.pending = []; this.pendingSize = 0;
             this.seq = (seq + 1) & 0xff;
             if (this.state === 'auth') this.onAuth(payload);
-            else this.chain = this.chain.then(() => this.onCommand(payload)).catch((e) => { this.srv.log('error', 'connection error: ' + (e && e.message || e)); try { this.err(1105, 'HY000', 'Internal error: ' + (e && e.message || e)); this.flush(); } catch (x) { /* ignore */ } });
+            else this.chain = this.chain.then(() => this.onCommand(payload)).catch((e) => { this.srv.log('error', 'connection error: ' + (e && e.message || e)); try { this.err(1105, 'HY000', 'Internal error: ' + (e && e.message || e)); this.flush(); } catch (x) {   } });
         }
     }
     send(payload) {
@@ -273,7 +272,7 @@ class Conn {
     }
     eof(more) { this.send(Buffer.concat([Buffer.from([0xfe]), u16(0), u16(this.status(more))])); }
     err(code, state, msg) { this.send(Buffer.concat([Buffer.from([0xff]), u16(code), Buffer.from('#' + state), Buffer.from(String(msg), 'utf8')])); }
-    /* ----- handshake / auth ----- */
+     
     sendHandshake() {
         this.seq = 0;
         const p = Buffer.concat([
@@ -293,7 +292,7 @@ class Conn {
     deny(msg) { this.err(1045, '28000', msg || `Access denied for user '${this.user}'@'${this.sock.remoteAddress || 'localhost'}' (using password: YES)`); this.flush(); this.sock.end(); }
     onAuth(p) {
         try {
-            if (this.switched) { // reply to AuthSwitchRequest
+            if (this.switched) { 
                 if (!this.checkToken(p)) return this.deny();
                 return this.authOk();
             }
@@ -324,30 +323,30 @@ class Conn {
     authOk() { this.state = 'cmd'; this.ok(0, 0, false); this.flush(); this.srv.totalConns++; }
     onClose() {
         this.closed = true; this.srv.conns.delete(this);
-        try { this.srv.releaseOnClose(this); } catch (e) { /* ignore */ }
+        try { this.srv.releaseOnClose(this); } catch (e) {   }
     }
-    /* ----- commands ----- */
+     
     async onCommand(p) {
         if (this.closed) return;
         const cmd = p[0], r = new Reader(p, 1);
         switch (cmd) {
-            case 0x01: this.sock.end(); return;                                   // COM_QUIT
-            case 0x02: {                                                           // COM_INIT_DB
+            case 0x01: this.sock.end(); return;                                   
+            case 0x02: {                                                           
                 const name = r.rest().toString('utf8');
                 if (name.toLowerCase() !== String(this.srv.db.settings.dbName).toLowerCase()) this.err(1049, '42000', `Unknown database '${name}'`); else this.ok(0, 0, false);
                 break;
             }
-            case 0x03: await this.comQuery(r.rest().toString('utf8')); break;       // COM_QUERY
-            case 0x04: this.eof(false); break;                                      // COM_FIELD_LIST
+            case 0x03: await this.comQuery(r.rest().toString('utf8')); break;       
+            case 0x04: this.eof(false); break;                                      
             case 0x09: this.send(Buffer.from(`Uptime: ${Math.round((Date.now() - this.srv.db.stats.started) / 1000)}  Threads: ${this.srv.conns.size}  Questions: ${this.srv.db.stats.queries}`)); break;
-            case 0x0e: this.ok(0, 0, false); break;                                 // COM_PING
-            case 0x16: this.comPrepare(r.rest().toString('utf8')); break;           // COM_STMT_PREPARE
-            case 0x17: await this.comExecute(r); break;                             // COM_STMT_EXECUTE
-            case 0x18: { const id = r.u32(), pid = r.u16(), st = this.stmts.get(id); if (st) { st.long = st.long || {}; st.long[pid] = Buffer.concat([st.long[pid] || Buffer.alloc(0), r.rest()]); } return; } // LONG_DATA: no reply
-            case 0x19: this.stmts.delete(r.u32()); return;                          // COM_STMT_CLOSE: no reply
-            case 0x1a: { const st = this.stmts.get(r.u32()); if (st) st.long = {}; this.ok(0, 0, false); break; } // COM_STMT_RESET
-            case 0x1b: this.eof(false); break;                                      // COM_SET_OPTION
-            case 0x1f: this.stmts.clear(); this.ok(0, 0, false); break;            // COM_RESET_CONNECTION
+            case 0x0e: this.ok(0, 0, false); break;                                 
+            case 0x16: this.comPrepare(r.rest().toString('utf8')); break;           
+            case 0x17: await this.comExecute(r); break;                             
+            case 0x18: { const id = r.u32(), pid = r.u16(), st = this.stmts.get(id); if (st) { st.long = st.long || {}; st.long[pid] = Buffer.concat([st.long[pid] || Buffer.alloc(0), r.rest()]); } return; } 
+            case 0x19: this.stmts.delete(r.u32()); return;                          
+            case 0x1a: { const st = this.stmts.get(r.u32()); if (st) st.long = {}; this.ok(0, 0, false); break; } 
+            case 0x1b: this.eof(false); break;                                      
+            case 0x1f: this.stmts.clear(); this.ok(0, 0, false); break;            
             default: this.err(1047, '08S01', 'Unknown command'); break;
         }
         this.flush();
@@ -379,7 +378,7 @@ class Conn {
     }
     sendRows(res, binary, more) {
         let columns = res.columns || [], rows = res.rows || [];
-        if (!columns.length) { // empty column list (e.g. SHOW VARIABLES on bare engine) -> still need a valid resultset
+        if (!columns.length) { 
             columns = ['Variable_name', 'Value']; rows = [];
         }
         const defs = inferColumns(columns, rows);
@@ -444,14 +443,14 @@ class Conn {
     }
 }
 
-/* ------------------------------------------------------------------ server */
+ 
 class MySQLServer {
     constructor(db, opts = {}) {
         this.db = db; this.log = opts.log || (() => {});
         this.server = null; this.bound = null; this.conns = new Set(); this.nextId = 1; this.totalConns = 0;
         this.txOwner = null; this.waiters = []; this.lastError = null; this.reported = {};
     }
-    /* global transaction lock: DBEngine keeps one snapshot, so a transaction is exclusive */
+     
     async acquire(conn) {
         const t0 = Date.now();
         while (this.txOwner && this.txOwner !== conn && this.db.txSnap) {
@@ -467,7 +466,7 @@ class MySQLServer {
     }
     releaseOnClose(conn) {
         if (this.txOwner === conn) {
-            if (this.db.txSnap) { try { this.db.restore(this.db.txSnap); } catch (e) { /* ignore */ } this.db.txSnap = null; }
+            if (this.db.txSnap) { try { this.db.restore(this.db.txSnap); } catch (e) {   } this.db.txSnap = null; }
             this.txOwner = null;
             const w = this.waiters.splice(0); w.forEach((x) => x.res());
         }
@@ -493,11 +492,11 @@ class MySQLServer {
         this.server = srv; this.bound = want;
     }
     stop() {
-        if (this.server) { try { this.server.close(); } catch (e) { /* ignore */ } }
-        for (const c of this.conns) { try { c.sock.destroy(); } catch (e) { /* ignore */ } }
+        if (this.server) { try { this.server.close(); } catch (e) {   } }
+        for (const c of this.conns) { try { c.sock.destroy(); } catch (e) {   } }
         this.conns.clear(); this.server = null; this.bound = null;
     }
-    /* called periodically: re-bind if host/port were changed in the panel, retry if bind failed earlier */
+     
     sync() { this.start(); }
     status() {
         return { listening: !!(this.server && this.server.listening), bound: this.bound, connections: this.conns.size, total: this.totalConns, error: this.lastError };

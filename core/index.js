@@ -1,3 +1,7 @@
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
 /*!
  * %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
  *                     _            _       _           _       
@@ -434,6 +438,13 @@ if(S.intervalMin>0&&Date.now()-AB.lastScan>S.intervalMin*60000&&!AB.scanning)run
 const view=()=>({settings:AB.settings,rules:RULES.map(r=>({id:r.id,name:r.name,score:r.score,desc:r.desc})),results:Object.values(AB.results).sort((a,b)=>b.score-a.score),alerts:AB.alerts,scanning:AB.scanning,lastScan:AB.lastScan,lastDuration:AB.lastDuration,files:AB.files,error:AB.error||null,serverOnline:globals.fxRunner.fxChild!==null});
 const perm=ctx=>ctx.admin.hasPermission("all_permissions");
 router.get("/legacy/antiBackdoor",webAuthMw,async ctx=>{if(!perm(ctx))return ctx.utils.render("main/message",{message:"You don't have permission to view this page."});return ctx.utils.render("main/antiBackdoor",{headerTitle:"Anti-Backdoor"})});
+const AZ={busy:false,failed:"",started:0};const azFs=require("node:fs");const azPath=require("node:path");const azFile=()=>azPath.join(globals.fxRunner.config.serverDataPath,"atadmin_profile.json");const azWait=ms=>new Promise(r=>setTimeout(r,ms));const azOk=ctx=>ctx.admin.hasPermission("console.write");const azDeny={error:"You need the console.write permission."};
+async function azRecord(){try{azFs.rmSync(azFile(),{force:true});if(!globals.fxRunner.srvCmd("profiler record 500"))throw new Error("FXServer is not running.");await azWait(28000);let size=-1;for(let i=0;i<60;i++){if(!azFs.existsSync(azFile()))globals.fxRunner.srvCmd("profiler saveJSON atadmin_profile.json");await azWait(3000);if(azFs.existsSync(azFile())){const now=azFs.statSync(azFile()).size;if(now>0&&now===size)return;size=now}}throw new Error("The profile file was not created. Check the Live Console.")}catch(error){AZ.failed=error.message}finally{AZ.busy=false}}
+async function azDirSize(dir,depth){let sum=0;let list=[];try{list=await azFs.promises.readdir(dir,{withFileTypes:true})}catch(e){return 0}for(const e of list){const p=azPath.join(dir,e.name);if(e.isDirectory()&&depth<6)sum+=await azDirSize(p,depth+1);else if(e.isFile()){try{sum+=(await azFs.promises.stat(p)).size}catch(x){}}}return sum}
+router.post("/analyzerApi/record",apiAuthMw,async ctx=>{if(!azOk(ctx))return ctx.send(azDeny);if(!AZ.busy){AZ.busy=true;AZ.failed="";azRecord()}ctx.send({success:true})});
+router.get("/analyzerApi/status",apiAuthMw,async ctx=>{if(!azOk(ctx))return ctx.send(azDeny);ctx.send({busy:AZ.busy,failed:AZ.failed,ready:!AZ.busy&&azFs.existsSync(azFile())})});
+router.get("/analyzerApi/profile",apiAuthMw,async ctx=>{if(!azOk(ctx))return ctx.send(azDeny);if(AZ.busy||!azFs.existsSync(azFile()))return ctx.send({error:"No profile yet."});ctx.type="application/json";ctx.body=azFs.createReadStream(azFile())});
+router.get("/analyzerApi/resources",apiAuthMw,async ctx=>{if(!azOk(ctx))return ctx.send(azDeny);const since=Date.now();if(!globals.fxRunner.srvCmd("txaReportResources"))return ctx.send({error:"FXServer is not running."});let report;for(let i=0;i<50;i++){await azWait(100);report=globals.resourcesManager.resourceReport;if(report&&report.ts>=since)break}if(!report||report.ts<since)return ctx.send({error:"Timed out waiting for the resource list."});const out=[];for(const r of report.resources){let manifest="";try{manifest=await azFs.promises.readFile(azPath.join(r.path,"fxmanifest.lua"),"utf8")}catch(e){}const streamBytes=await azDirSize(azPath.join(r.path,"stream"),0);out.push({name:r.name,status:r.status,map:/this_is_a_map|resource_type\s*\(?\s*['"]map/.test(manifest),streamBytes})}ctx.send({resources:out})});
 router.get("/antiBackdoor/status",webAuthMw,async ctx=>ctx.send({alerts:AB.alerts.filter(a=>!a.acked).slice(0,5),sound:AB.settings.sound,scanning:AB.scanning}));
 router.get("/antiBackdoor/data",apiAuthMw,async ctx=>{if(!perm(ctx))return ctx.send({error:"no permission"});return ctx.send(view())});
 router.post("/antiBackdoor/scan",apiAuthMw,async ctx=>{if(!perm(ctx))return ctx.send({error:"no permission"});runScan("manual");return ctx.send({ok:true})});
@@ -460,7 +471,7 @@ const lg=(l,m)=>{try{(l==="error"?console.error:console.log)("[DBEngine] "+m)}ca
 const perm=ctx=>ctx.admin.hasPermission("all_permissions");
 const dataDir=()=>path.join(globals.configVault.serverProfilePath,"dbengine");
 const db=()=>{if(!DB)DB=new DBEngine(dataDir(),{log:lg}).load();return DB};
-/* ---------- MySQL protocol server (lets oxmysql connect to DBEngine on host:port) ---------- */
+ 
 const MySQLServer=require("./mysqlserver.js");
 let SRV=null;
 const lg2=(l,m)=>{try{const c=l==="error"?"\x1b[31m":l==="warn"?"\x1b[33m":/listening/.test(m)?"\x1b[32m":"";(l==="error"?console.error:l==="warn"?console.warn:console.log)(c+"[DBEngine] "+(/listening/.test(m)?"MySQL server status: LISTENING - ":(l==="error"?"MySQL server status: ERROR - ":""))+m+(c?"\x1b[0m":""))}catch(e){}};
@@ -478,7 +489,7 @@ const lg2=(l,m)=>{try{const c=l==="error"?"\x1b[31m":l==="warn"?"\x1b[33m":/list
 const bool=v=>v===true||v==="1"||v==="true"||v===1;
 const MAXROWS=5000;
 
-/* ---------- server.cfg helpers ---------- */
+ 
 const cfgFile=()=>{try{const c=globals.fxRunner&&globals.fxRunner.config;if(!c||!c.cfgPath)return null;
  if(typeof resolveCFGFilePath==="function")return resolveCFGFilePath(c.cfgPath,c.serverDataPath);
  return path.isAbsolute(c.cfgPath)?path.normalize(c.cfgPath):path.resolve(c.serverDataPath||".",c.cfgPath)}catch(e){return null}};
@@ -495,7 +506,7 @@ function cfgApply(){const d=db(),f=cfgFile();
  d.settings.cfgInitDone=true;d.saveMeta();
  return{changed:r.changed,replaced:r.replaced,cfg:cfgStatus()}}
 
-/* ---------- helpers ---------- */
+ 
 const slim=res=>(res||[]).map(r=>{if(r&&r.type==="rows"){const total=r.rows.length;
  if(total>MAXROWS)return{...r,rows:r.rows.slice(0,MAXROWS),total,truncated:true};return{...r,total}}return r});
 const errOut=e=>{const o={error:String(e&&e.message||e)};
@@ -506,13 +517,13 @@ const guard=fn=>async ctx=>{if(!perm(ctx))return ctx.send({error:"no permission"
 const parseJ=(s,def)=>{try{const v=JSON.parse(s);return v==null?def:v}catch(e){return def}};
 const overview=d=>{const o=d.overview();o.cfg=cfgStatus();o.cfgLine=d.cfgLine();o.srv=SRV?SRV.status():null;return o};
 
-/* ---------- pages ---------- */
+ 
 router.get("/legacy/database",webAuthMw,async ctx=>{
  if(!perm(ctx))return ctx.utils.render("main/message",{message:"You don't have permission to view this page."});
  return ctx.utils.render("main/database",{headerTitle:"Database"})});
 router.get("/database/data",apiAuthMw,guard(async(ctx,d)=>ctx.send(overview(d))));
 
-/* ---------- query ---------- */
+ 
 router.post("/database/query",apiAuthMw,guard(async(ctx,d,b)=>{
  const sql=String(b.sql||"");if(!sql.trim())return ctx.send({error:"Empty query"});
  if(sql.length>5e6)return ctx.send({error:"Query too large - use the Import tab"});
@@ -522,7 +533,7 @@ router.post("/database/query",apiAuthMw,guard(async(ctx,d,b)=>{
   return ctx.send({results:slim(res)})}
  catch(e){if(atomic&&snap){d.restore(snap);e.rolledBack=true}throw e}}));
 
-/* ---------- browse / row edit ---------- */
+ 
 router.post("/database/browse",apiAuthMw,guard(async(ctx,d,b)=>ctx.send(d.browse(String(b.table||""),
  {page:b.page,size:b.size,sort:b.sort,dir:b.dir,search:b.search,searchCol:b.searchCol}))));
 router.post("/database/row",apiAuthMw,guard(async(ctx,d,b)=>{
@@ -530,7 +541,7 @@ router.post("/database/row",apiAuthMw,guard(async(ctx,d,b)=>{
  const r=d.rowOp(t,op,{values:parseJ(b.values,{}),rid:b.rid,rids:parseJ(b.rids,[])});
  return ctx.send(r)}));
 
-/* ---------- import (chunked) ---------- */
+ 
 const UP=new Map();
 setInterval(()=>{const now=Date.now();for(const[k,v]of UP)if(now-v.ts>600000)UP.delete(k)},60000);
 router.post("/database/import",apiAuthMw,guard(async(ctx,d,b)=>{
@@ -550,7 +561,7 @@ router.post("/database/import",apiAuthMw,guard(async(ctx,d,b)=>{
  result.ms=Date.now()-t0;d.flush();
  return ctx.send({ok:true,result})}));
 
-/* ---------- export ---------- */
+ 
 router.get("/database/export",webAuthMw,async ctx=>{
  if(!perm(ctx))return ctx.send({error:"no permission"});
  try{const d=db(),q=ctx.request.query||{};const f=String(q.format||"sql");
@@ -565,7 +576,7 @@ router.get("/database/export",webAuthMw,async ctx=>{
   ctx.set("Cache-Control","no-store");ctx.type=type;ctx.body=body}
  catch(e){ctx.status=400;ctx.body=String(e&&e.message||e)}});
 
-/* ---------- backups ---------- */
+ 
 router.post("/database/backup",apiAuthMw,guard(async(ctx,d,b)=>{
  const a=String(b.action||"");
  if(a==="list")return ctx.send({backups:d.backupList()});
@@ -574,7 +585,7 @@ router.post("/database/backup",apiAuthMw,guard(async(ctx,d,b)=>{
  if(a==="restore"){const r=d.backupRestore(String(b.name||""));d.flush();return ctx.send({ok:true,result:r})}
  return ctx.send({error:"unknown action"})}));
 
-/* ---------- settings / server.cfg / danger ---------- */
+ 
 router.post("/database/settings",apiAuthMw,guard(async(ctx,d,b)=>{
  d.updateSettings(parseJ(b.json,{}));return ctx.send({ok:true,cfg:cfgStatus()})}));
 router.post("/database/cfg",apiAuthMw,guard(async(ctx,d)=>ctx.send({ok:true,...cfgApply()})));
@@ -584,7 +595,7 @@ router.post("/database/danger",apiAuthMw,guard(async(ctx,d,b)=>{
   d.flush();d.backupCreate("pre-wipe");d.wipeAll();d.flush();return ctx.send({ok:true})}
  return ctx.send({error:"unknown action"})}));
 
-/* ---------- background jobs ---------- */
+ 
 setTimeout(()=>{try{db();lg("log","internal database ready ("+dataDir()+")")}catch(e){lg("error","init failed: "+(e&&e.message||e))}},1500);
 setInterval(()=>{try{const d=db();
  if(!d.settings.cfgInitDone){const f=cfgFile();if(f&&fs.existsSync(f)){const r=cfgApply();lg("log","first run: database info "+(r.changed?"written to":"already in")+" server.cfg ("+f+")")}}
