@@ -1,3 +1,7 @@
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
 @charset "UTF-8";
 /*!
  * CoreUI - HTML, CSS, and JavaScript UI Components Library
@@ -429,9 +433,7 @@ html:not([dir="rtl"]) .ps__rail-y {
   opacity: .9;
 }
 
-/*
- * Scrollbar thumb styles
- */
+ 
 .ps__thumb-x {
   bottom: 2px;
   height: 6px;
@@ -16574,4 +16576,4 @@ a.text-dark:hover, a.text-dark:focus {
     color: inherit;
   }
 }
-/*# sourceMappingURL=coreui.css.map */
+ 

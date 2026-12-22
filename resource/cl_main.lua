@@ -1,10 +1,14 @@
--- =============================================
---  ServerCtx Synchronization
--- =============================================
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
+
+
 ServerCtx = false
 
---- Updates ServerCtx based on GlobalState and will send it to NUI
---- NOTE: for now the ServerCtx is only being set when the menu tries to load (enabled or not)
+
+
 function updateServerCtx()
     stateBagServerCtx = GlobalState.txAdminServerCtx
     if stateBagServerCtx == nil then
@@ -26,10 +30,10 @@ end)
 
 
 
--- =============================================
---  Announcement, DirectMessage and Warn handling
--- =============================================
--- Dispatch Announcements
+
+
+
+
 RegisterNetEvent('txcl:showAnnouncement', function(message, author)
     sendMenuMessage(
         'addAnnounceMessage',
@@ -49,7 +53,7 @@ RegisterNetEvent('txcl:showDirectMessage', function(message, author)
     )
 end)
 
--- TODO: remove [SPACE] holding requirement?
+
 local dismissKey, dismissKeyGroup
 if IS_FIVEM then
     dismissKey = 22
@@ -67,7 +71,7 @@ RegisterNetEvent('txcl:showWarning', function(author, reason, actionId, isWarnin
         isWarningNew = isWarningNew,
     })
     CreateThread(function()
-        local countLimit = 100 --10 seconds
+        local countLimit = 100
         local count = 0
         while true do
             Wait(100)
@@ -91,13 +95,13 @@ RegisterNetEvent('txcl:showWarning', function(author, reason, actionId, isWarnin
     end)
 end)
 
---- Awaits the player to start walking before issuing the warning
---- to prevent players from being warned during character selection.
---- Unlike the warn dismissal, stopping does not reset the counter.
---- NOTE: Doing walk detection this way because IsPedRunning isn't reliable,
---- and IsPedStopped is true even while teleporting.
+
+
+
+
+
 CreateThread(function()
-    local minimumMoveCycles = 20 -- around 5 seconds of walking
+    local minimumMoveCycles = 20
     local moveCycles = 0
     local hasPedStartedWalking = false
     while true do
@@ -120,16 +124,16 @@ CreateThread(function()
     end
 end)
 
--- =============================================
---  Other stuff
--- =============================================
--- Removing unwanted chat suggestions
--- We only want suggestion for: /tx, /txAdmin-reauth
--- The suggestion is added after 500ms, so we need to wait more
+
+
+
+
+
+
 CreateThread(function()
     Wait(1000)
     local suggestionsToRemove = {
-        --Commands
+
         '/txadmin',
         '/txaPing',
         '/txaKickAll',
@@ -138,7 +142,7 @@ CreateThread(function()
         '/txaSetDebugMode',
         '/txaInitialData',
 
-        --Keybinds
+
         '/txAdmin:menu:openPlayersPage',
         '/txAdmin:menu:clearArea',
         '/txAdmin:menu:healMyself',
@@ -152,7 +156,7 @@ CreateThread(function()
         '/txAdmin:menu:fixVehicle',
         '/txAdmin:menu:spawnVehicle',
 
-        --Convars
+
         '/txAdmin-version',
         '/txAdmin-locale',
         '/txAdmin-localeFile',
@@ -171,7 +175,7 @@ CreateThread(function()
         '/txAdmin-serverName',
         '/txAdminServerMode',
 
-        --Menu convars
+
         '/txAdmin-menuEnabled',
         '/txAdmin-menuAlignRight',
         '/txAdmin-menuPageKey',
@@ -185,33 +189,33 @@ CreateThread(function()
 end)
 
 
--- =============================================
---  Helper to protect the NUI callbacks from CSRF attacks
---  NOTE: This is a temporary fix for the NUI callback Origin issue
--- =============================================
---- Check if a NUI callback is from the correct Origin
---- technically no request should come from nui://monitor, since the manifest version is cerulean
----@param headers table
----@return boolean
+
+
+
+
+
+
+
+
 function IsNuiRequestOriginValid(headers)
     if type(headers) ~= 'table' then
-        return false --no clue
+        return false
     end
     if headers['Origin'] == nil then
-        return true --probably legacy page
+        return true
     end
     if type(headers['Origin']) ~= 'string' or headers['Origin'] == '' then
-        return false --no clue
+        return false
     end
 
     if headers['Origin'] == 'https://cfx-nui-monitor' then
-        return true --probably self
+        return true
     end
     if headers['Origin'] == 'https://monitor' then
-        return true --probably legacy iframe inside web iframe
+        return true
     end
 
-    -- warn admin of possible csrf attempt
+
     if menuIsAccessible and sendPersistentAlert then
         local msg = ('ATTENTION! txAdmin received a NUI message from the origin "%s" which is not approved. This likely means that that resource is vulnerable to XSS which has been exploited to inject txAdmin commands. It is recommended that you fix the vulnerability or remove that resource completely. For more information: discord.gg/txAdmin.'):format(headers['Origin'])
         sendPersistentAlert('csrfWarning', 'error', msg, false)
@@ -220,8 +224,8 @@ function IsNuiRequestOriginValid(headers)
     return false
 end
 
---- Wrapper for RegisterRawNuiCallback which mimics the behavior of RegisterNUICallback
---- but checks the origin of the request to prevent CSRF attacks
+
+
 function RegisterSecureNuiCallback(callbackName, funcCallback)
     RegisterRawNuiCallback(callbackName, function(req, nuiCallback)
         if not IsNuiRequestOriginValid(req.headers) then
@@ -232,7 +236,7 @@ function RegisterSecureNuiCallback(callbackName, funcCallback)
             })
         end
 
-        -- calls the function
+
         funcCallback(json.decode(req.body), function(data)
             nuiCallback({
                 status = 200,

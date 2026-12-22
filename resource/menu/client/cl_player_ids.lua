@@ -1,16 +1,20 @@
--- Prevent running if menu is disabled
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_MENU_ENABLED then return end
 
--- =============================================
---  This file contains all overhead player ID logic
--- =============================================
 
--- Variables
+
+
+
+
 local isPlayerIdsEnabled = false
 local playerGamerTags = {}
 local distanceToCheck = GetConvarInt('txAdmin-menuPlayerIdDistance', 150)
 
--- Game consts
+
 local fivemGamerTagCompsEnum = {
     GamerName = 0,
     CrewTag = 1,
@@ -40,7 +44,7 @@ local redmGamerTagCompsEnum = {
 local redmSpeakerIconHash = GetHashKey('SPEAKER')
 local redmColorYellowHash = GetHashKey('COLOR_YELLOWSTRONG')
 
---- Removes all cached tags
+
 local function cleanAllGamerTags()
     debugPrint('Cleaning up gamer tags table')
     for _, v in pairs(playerGamerTags) do
@@ -56,22 +60,22 @@ local function cleanAllGamerTags()
 end
 
 
---- Draws a single gamer tag (fivem)
+
 local function setGamerTagFivem(targetTag, pid)
-    -- Setup name
+
     SetMpGamerTagVisibility(targetTag, fivemGamerTagCompsEnum.GamerName, 1)
 
-    -- Setup Health
+
     SetMpGamerTagHealthBarColor(targetTag, 129)
     SetMpGamerTagAlpha(targetTag, fivemGamerTagCompsEnum.HealthArmour, 255)
     SetMpGamerTagVisibility(targetTag, fivemGamerTagCompsEnum.HealthArmour, 1)
 
-    -- Setup AudioIcon
+
     SetMpGamerTagAlpha(targetTag, fivemGamerTagCompsEnum.AudioIcon, 255)
     if NetworkIsPlayerTalking(pid) then
         SetMpGamerTagVisibility(targetTag, fivemGamerTagCompsEnum.AudioIcon, true)
-        SetMpGamerTagColour(targetTag, fivemGamerTagCompsEnum.AudioIcon, 12) --HUD_COLOUR_YELLOW
-        SetMpGamerTagColour(targetTag, fivemGamerTagCompsEnum.GamerName, 12) --HUD_COLOUR_YELLOW
+        SetMpGamerTagColour(targetTag, fivemGamerTagCompsEnum.AudioIcon, 12)
+        SetMpGamerTagColour(targetTag, fivemGamerTagCompsEnum.GamerName, 12)
     else
         SetMpGamerTagVisibility(targetTag, fivemGamerTagCompsEnum.AudioIcon, false)
         SetMpGamerTagColour(targetTag, fivemGamerTagCompsEnum.AudioIcon, 0)
@@ -79,54 +83,54 @@ local function setGamerTagFivem(targetTag, pid)
     end
 end
 
---- Clears a single gamer tag (fivem)
+
 local function clearGamerTagFivem(targetTag)
-    -- Cleanup name
+
     SetMpGamerTagVisibility(targetTag, fivemGamerTagCompsEnum.GamerName, 0)
-    -- Cleanup Health
+
     SetMpGamerTagVisibility(targetTag, fivemGamerTagCompsEnum.HealthArmour, 0)
-    -- Cleanup AudioIcon
+
     SetMpGamerTagVisibility(targetTag, fivemGamerTagCompsEnum.AudioIcon, 0)
 end
 
 
---- Draws a single gamer tag (redm)
+
 local function setGamerTagRedm(targetTag, pid)
-    Citizen.InvokeNative(0x93171DDDAB274EB8, targetTag, redmGamerTagCompsEnum.complex) --SetMpGamerTagVisibility
+    Citizen.InvokeNative(0x93171DDDAB274EB8, targetTag, redmGamerTagCompsEnum.complex)
     if MumbleIsPlayerTalking(pid) then
-        Citizen.InvokeNative(0x95384C6CE1526EFF, targetTag, redmSpeakerIconHash)       --SetMpGamerTagSecondaryIcon
-        Citizen.InvokeNative(0x84BD27DDF9575816, targetTag, redmColorYellowHash)       --SetMpGamerTagColour
+        Citizen.InvokeNative(0x95384C6CE1526EFF, targetTag, redmSpeakerIconHash)
+        Citizen.InvokeNative(0x84BD27DDF9575816, targetTag, redmColorYellowHash)
     else
-        Citizen.InvokeNative(0x95384C6CE1526EFF, targetTag, nil)                       --SetMpGamerTagSecondaryIcon
-        Citizen.InvokeNative(0x84BD27DDF9575816, targetTag, 0)                         --SetMpGamerTagColour
+        Citizen.InvokeNative(0x95384C6CE1526EFF, targetTag, nil)
+        Citizen.InvokeNative(0x84BD27DDF9575816, targetTag, 0)
     end
 end
 
---- Clears a single gamer tag (redm)
+
 local function clearGamerTagRedm(targetTag)
-    Citizen.InvokeNative(0x93171DDDAB274EB8, targetTag, redmGamerTagCompsEnum.none) --SetMpGamerTagVisibility
+    Citizen.InvokeNative(0x93171DDDAB274EB8, targetTag, redmGamerTagCompsEnum.none)
 end
 
 
---- Setting game-specific functions
+
 local setGamerTagFunc = IS_FIVEM and setGamerTagFivem or setGamerTagRedm
 local clearGamerTagFunc = IS_FIVEM and clearGamerTagFivem or clearGamerTagRedm
 
 
---- Loops through every player, checks distance and draws or hides the tag
+
 local function showGamerTags()
     local curCoords = GetEntityCoords(PlayerPedId())
-    -- Per infinity this will only return players within 300m
+
     local allActivePlayers = GetActivePlayers()
 
     for _, pid in ipairs(allActivePlayers) do
-        -- Resolving player
+
         local targetPed = GetPlayerPed(pid)
 
-        -- If we have not yet indexed this player or their tag has somehow dissapeared (pause, etc)
+
         if
             not playerGamerTags[pid]
-            or playerGamerTags[pid].ped ~= targetPed --ped can change if it leaves the networked area and back
+            or playerGamerTags[pid].ped ~= targetPed
             or not IsMpGamerTagActive(playerGamerTags[pid].gamerTag)
         then
             local playerName = string.sub(GetPlayerName(pid) or "unknown", 1, 75)
@@ -138,7 +142,7 @@ local function showGamerTags()
         end
         local targetTag = playerGamerTags[pid].gamerTag
 
-        -- Distance Check
+
         local targetPedCoords = GetEntityCoords(targetPed)
         if #(targetPedCoords - curCoords) <= distanceToCheck then
             setGamerTagFunc(targetTag, pid)
@@ -148,9 +152,9 @@ local function showGamerTags()
     end
 end
 
---- Starts the gamer tag thread
---- Increasing/decreasing the delay realistically only reflects on the
---- delay for the VOIP indicator icon, 250 is fine
+
+
+
 local function createGamerTagThread()
     debugPrint('Starting gamer tag thread')
     CreateThread(function()
@@ -159,13 +163,13 @@ local function createGamerTagThread()
             Wait(250)
         end
 
-        -- Remove all gamer tags and clear out active table
+
         cleanAllGamerTags()
     end)
 end
 
 
---- Function to enable or disable the player ids
+
 function toggleShowPlayerIDs(enabled, showNotification)
     if not menuIsAccessible then return end
 
@@ -184,13 +188,13 @@ function toggleShowPlayerIDs(enabled, showNotification)
     debugPrint('Show Player IDs Status: ' .. tostring(isPlayerIdsEnabled))
 end
 
---- Receives the return from the server and toggles player ids on/off
+
 RegisterNetEvent('txcl:showPlayerIDs', function(enabled)
     debugPrint('Received showPlayerIDs event')
     toggleShowPlayerIDs(enabled, true)
 end)
 
---- Sends perms request to the server to enable player ids
+
 local function togglePlayerIDsHandler()
     TriggerServerEvent('txsv:req:showPlayerIDs', not isPlayerIdsEnabled)
 end

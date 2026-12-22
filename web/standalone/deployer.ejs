@@ -1,3 +1,7 @@
+<%#
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+%>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -15,8 +19,8 @@
     <link rel="shortcut icon" type="image/png" href="img/favicon_default.png" id="favicon" />
     <link rel="stylesheet" href="css/txAdmin.css?txVer=<%= txAdminVersion %>">
 
-    <!-- Page CSS -->
-    <!-- <link rel="stylesheet" href="css/codemirror.css"> -->
+    
+    
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.61.1/codemirror.min.css" 
         integrity="sha512-xIf9AdJauwKIVtrVRZ0i4nHP61Ogx9fSRAkCLecmE2dL/U8ioWpDvFCAy4dcfecN72HHB9+7FfQj3aiO68aaaw==" 
         crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -42,14 +46,14 @@
         }
     </style>
     
-    <!-- injected consts -->
+    
     <script><%- jsInjection %></script>
 </head>
 
 <body class="c-app flex-row <%= uiTheme %>">
     <div class="container">
 
-        <!-- Stepper Row -->
+        
         <div class="row justify-content-center">
             <div class="col-12">
                 <div class="card fade-in deployer-stepper">
@@ -316,7 +320,7 @@
         </div>
 
     </div>
-    <!-- CoreUI and necessary plugins-->
+    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" 
         integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ==" 
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -325,7 +329,7 @@
     <script src="js/bootstrap-notify.min.js?txVer=<%= txAdminVersion %>"></script>
     <script src="js/txadmin/base.js?txVer=<%= txAdminVersion %>"></script>
 
-    <!-- JS -->
+    
     <!-- <script src="js/codeEditor/codemirror.js?txVer=<%= txAdminVersion %>"></script> -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.61.1/codemirror.min.js" 
         integrity="sha512-ZTpbCvmiv7Zt4rK0ltotRJVRaSBKFQHQTrwfs6DoYlBYzO1MA6Oz2WguC+LkV8pGiHraYLEpo7Paa+hoVbCfKw==" 
@@ -334,7 +338,7 @@
     <script src="js/codeEditor/mode/fivem-cfg.js?txVer=<%= txAdminVersion %>"></script>
     <script src="js/codeEditor/mode/yaml.js?txVer=<%= txAdminVersion %>"></script>
     <script>
-        //============================================== CodeMirror & Page Setup
+
         const currentStep = '<%= step %>';
         const codeMirrorTarget = document.getElementById("codeMirrorTarget");
 
@@ -351,7 +355,7 @@
         };
 
 
-        //============================================== Step1 action
+
         function step1Action(){
             const editor = window.CMInstance;
             if(editor.getValue().includes('This is just a placeholder')){
@@ -388,7 +392,7 @@
             });
         }
 
-        //============================================== Step2 action
+
         const requireDBConfig = ('<%= requireDBConfig %>' == 'true');
         const step2elements = {
             form: document.getElementById('step2-form'),
@@ -436,7 +440,7 @@
                 }
             }
 
-            //Getting custom forms:
+
             const customVarInputs = step2elements.form.getElementsByClassName("customRecipeVars");
             for(const input of customVarInputs){
                 if(!input.dataset.varname) continue;
@@ -468,7 +472,7 @@
             });
         }
 
-        //============================================== Step3 action
+
         const step3elements = {
             log: document.getElementById('step3Log'),
             progress: document.getElementById('step3Progress'),
@@ -521,7 +525,7 @@
         if(currentStep == 'run') setInterval(refreshStatus, 1000);
 
 
-        //============================================== Step4 action
+
         function step4Action(){
             const serverCFG = window.CMInstance.getValue();
             if(serverCFG.length < 256){
@@ -554,7 +558,7 @@
             });
         }
 
-        //============================================== cancel action
+
         function cancelAction(){
             const notify = $.notify({ message: '<p class="text-center">Cancelling...</p>' }, {});
             txAdminAPI({

@@ -1,3 +1,7 @@
+<!--
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+-->
 <div align="center">
   <h1>⚡ atAdmin</h1>
   <p><strong>An enhanced txAdmin fork — Made With ❤️ for the VMP.ir platform.</strong></p>
@@ -233,3 +237,17 @@ Thanks to the txAdmin and Cfx.re communities for the foundation and ecosystem th
 <div align="center">
   <sub>atAdmin · Enhanced txAdmin Fork · Built for VMP.ir · by AmirAliZz</sub>
 </div>
+
+## Analyzer
+
+![Analyzer](docs/analyzer-panel.png)
+
+![Analyzer results](docs/analyzer.png)
+
+The **Analyzer** button next to **Player Drops** opens the [VMP/CFX Profiler Analyzer](https://github.com/v-mp/vmp-cfx-profiler-analyzer) (MIT) inside atAdmin, with an extra **Server** tab.
+
+1. Press **Record and analyse server**. atAdmin records 500 ticks, saves the profile and loads it.
+2. Every resource, including maps and stopped ones, is ranked by the slow frames it dominated, with advice.
+3. The lightest resources are listed under the table.
+
+Requires the `console.write` permission. Maps are judged by the size of their `stream` folder, because streaming assets do not appear in the server profiler. The screenshot uses sample data.

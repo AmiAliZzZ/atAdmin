@@ -1,11 +1,15 @@
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
 // CodeMirror, copyright (c) by Marijn Haverbeke and others
-// Distributed under an MIT license: https://codemirror.net/LICENSE
 
-// This is CodeMirror (https://codemirror.net), a code editor
-// implemented in JavaScript on top of the browser's DOM.
-//
-// You can find some technical background for some of the code below
-// at http://marijnhaverbeke.nl/blog/#cm-internals .
+
+
+
+
+
+
 
 (function (global, factory) {
   typeof exports === 'object' && typeof module !== 'undefined' ? module.exports = factory() :
@@ -13,8 +17,8 @@
   (global.CodeMirror = factory());
 }(this, (function () { 'use strict';
 
-  // Kludges for bugs and behavior differences that can't be feature
-  // detected are enabled based on userAgent etc sniffing.
+  
+  
   var userAgent = navigator.userAgent;
   var platform = navigator.platform;
 
@@ -34,7 +38,7 @@
 
   var ios = !edge && /AppleWebKit/.test(userAgent) && /Mobile\/\w+/.test(userAgent);
   var android = /Android/.test(userAgent);
-  // This is woefully incomplete. Suggestions for alternative methods welcome.
+  
   var mobile = ios || android || /webOS|BlackBerry|Opera Mini|Opera Mobi|IEMobile/i.test(userAgent);
   var mac = ios || /Mac/.test(platform);
   var chromeOS = /\bCrOS\b/.test(userAgent);
@@ -43,7 +47,7 @@
   var presto_version = presto && userAgent.match(/Version\/(\d*\.\d*)/);
   if (presto_version) { presto_version = Number(presto_version[1]); }
   if (presto_version && presto_version >= 15) { presto = false; webkit = true; }
-  // Some browsers use the wrong event properties to signal cmd/ctrl on OS X
+  
   var flipCtrlCmd = mac && (qtwebkit || presto && (presto_version == null || presto_version < 12.11));
   var captureRightClick = gecko || (ie && ie_version >= 9);
 
@@ -76,7 +80,7 @@
     else if (content) { for (var i = 0; i < content.length; ++i) { e.appendChild(content[i]); } }
     return e
   }
-  // wrapper for elt, which removes the elt from the accessibility tree
+  
   function eltP(tag, content, className, style) {
     var e = elt(tag, content, className, style);
     e.setAttribute("role", "presentation");
@@ -101,7 +105,7 @@
   }; }
 
   function contains(parent, child) {
-    if (child.nodeType == 3) // Android browser always returns false when child is a textnode
+    if (child.nodeType == 3) 
       { child = child.parentNode; }
     if (parent.contains)
       { return parent.contains(child) }
@@ -112,9 +116,9 @@
   }
 
   function activeElt() {
-    // IE and Edge may throw an "Unspecified Error" when accessing document.activeElement.
-    // IE < 10 will throw when accessed while the page is loading or in an iframe.
-    // IE > 9 and Edge will throw when accessed in an iframe if document.body is unavailable.
+    
+    
+    
     var activeElement;
     try {
       activeElement = document.activeElement;
@@ -138,9 +142,9 @@
   }
 
   var selectInput = function(node) { node.select(); };
-  if (ios) // Mobile Safari apparently has a bug where select() is broken.
+  if (ios) 
     { selectInput = function(node) { node.selectionStart = 0; node.selectionEnd = node.value.length; }; }
-  else if (ie) // Suppress mysterious IE10 errors
+  else if (ie) 
     { selectInput = function(node) { try { node.select(); } catch(_e) {} }; }
 
   function bind(f) {
@@ -156,8 +160,8 @@
     return target
   }
 
-  // Counts the column offset in a string, taking tabs into account.
-  // Used mostly to find indentation.
+  
+  
   function countColumn(string, end, tabSize, startIndex, startValue) {
     if (end == null) {
       end = string.search(/[^\s\u00a0]/);
@@ -185,18 +189,18 @@
     return -1
   }
 
-  // Number of pixels added to scroller and sizer to hide scrollbar
+  
   var scrollerGap = 30;
 
-  // Returned or thrown by various protocols to signal 'I'm not
-  // handling this'.
+  
+  
   var Pass = {toString: function(){return "CodeMirror.Pass"}};
 
-  // Reused option objects for setSelection & friends
+  
   var sel_dontScroll = {scroll: false}, sel_mouse = {origin: "*mouse"}, sel_move = {origin: "+move"};
 
-  // The inverse of countColumn -- find the offset that corresponds to
-  // a particular column.
+  
+  
   function findColumn(string, goal, tabSize) {
     for (var pos = 0, col = 0;;) {
       var nextTab = string.indexOf("\t", pos);
@@ -262,26 +266,26 @@
     return true
   }
 
-  // Extending unicode characters. A series of a non-extending char +
-  // any number of extending chars is treated as a single unit as far
-  // as editing and measuring is concerned. This is not fully correct,
-  // since some scripts/fonts/browsers also treat other configurations
-  // of code points as a group.
+  
+  
+  
+  
+  
   var extendingChars = /[\u0300-\u036f\u0483-\u0489\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7\u0610-\u061a\u064b-\u065e\u0670\u06d6-\u06dc\u06de-\u06e4\u06e7\u06e8\u06ea-\u06ed\u0711\u0730-\u074a\u07a6-\u07b0\u07eb-\u07f3\u0816-\u0819\u081b-\u0823\u0825-\u0827\u0829-\u082d\u0900-\u0902\u093c\u0941-\u0948\u094d\u0951-\u0955\u0962\u0963\u0981\u09bc\u09be\u09c1-\u09c4\u09cd\u09d7\u09e2\u09e3\u0a01\u0a02\u0a3c\u0a41\u0a42\u0a47\u0a48\u0a4b-\u0a4d\u0a51\u0a70\u0a71\u0a75\u0a81\u0a82\u0abc\u0ac1-\u0ac5\u0ac7\u0ac8\u0acd\u0ae2\u0ae3\u0b01\u0b3c\u0b3e\u0b3f\u0b41-\u0b44\u0b4d\u0b56\u0b57\u0b62\u0b63\u0b82\u0bbe\u0bc0\u0bcd\u0bd7\u0c3e-\u0c40\u0c46-\u0c48\u0c4a-\u0c4d\u0c55\u0c56\u0c62\u0c63\u0cbc\u0cbf\u0cc2\u0cc6\u0ccc\u0ccd\u0cd5\u0cd6\u0ce2\u0ce3\u0d3e\u0d41-\u0d44\u0d4d\u0d57\u0d62\u0d63\u0dca\u0dcf\u0dd2-\u0dd4\u0dd6\u0ddf\u0e31\u0e34-\u0e3a\u0e47-\u0e4e\u0eb1\u0eb4-\u0eb9\u0ebb\u0ebc\u0ec8-\u0ecd\u0f18\u0f19\u0f35\u0f37\u0f39\u0f71-\u0f7e\u0f80-\u0f84\u0f86\u0f87\u0f90-\u0f97\u0f99-\u0fbc\u0fc6\u102d-\u1030\u1032-\u1037\u1039\u103a\u103d\u103e\u1058\u1059\u105e-\u1060\u1071-\u1074\u1082\u1085\u1086\u108d\u109d\u135f\u1712-\u1714\u1732-\u1734\u1752\u1753\u1772\u1773\u17b7-\u17bd\u17c6\u17c9-\u17d3\u17dd\u180b-\u180d\u18a9\u1920-\u1922\u1927\u1928\u1932\u1939-\u193b\u1a17\u1a18\u1a56\u1a58-\u1a5e\u1a60\u1a62\u1a65-\u1a6c\u1a73-\u1a7c\u1a7f\u1b00-\u1b03\u1b34\u1b36-\u1b3a\u1b3c\u1b42\u1b6b-\u1b73\u1b80\u1b81\u1ba2-\u1ba5\u1ba8\u1ba9\u1c2c-\u1c33\u1c36\u1c37\u1cd0-\u1cd2\u1cd4-\u1ce0\u1ce2-\u1ce8\u1ced\u1dc0-\u1de6\u1dfd-\u1dff\u200c\u200d\u20d0-\u20f0\u2cef-\u2cf1\u2de0-\u2dff\u302a-\u302f\u3099\u309a\ua66f-\ua672\ua67c\ua67d\ua6f0\ua6f1\ua802\ua806\ua80b\ua825\ua826\ua8c4\ua8e0-\ua8f1\ua926-\ua92d\ua947-\ua951\ua980-\ua982\ua9b3\ua9b6-\ua9b9\ua9bc\uaa29-\uaa2e\uaa31\uaa32\uaa35\uaa36\uaa43\uaa4c\uaab0\uaab2-\uaab4\uaab7\uaab8\uaabe\uaabf\uaac1\uabe5\uabe8\uabed\udc00-\udfff\ufb1e\ufe00-\ufe0f\ufe20-\ufe26\uff9e\uff9f]/;
   function isExtendingChar(ch) { return ch.charCodeAt(0) >= 768 && extendingChars.test(ch) }
 
-  // Returns a number from the range [`0`; `str.length`] unless `pos` is outside that range.
+  
   function skipExtendingChars(str, pos, dir) {
     while ((dir < 0 ? pos > 0 : pos < str.length) && isExtendingChar(str.charAt(pos))) { pos += dir; }
     return pos
   }
 
-  // Returns the value from the range [`from`; `to`] that satisfies
-  // `pred` and is closest to `from`. Assumes that at least `to`
-  // satisfies `pred`. Supports `from` being greater than `to`.
+  
+  
+  
   function findFirst(pred, from, to) {
-    // At any point we are certain `to` satisfies `pred`, don't know
-    // whether `from` does.
+    
+    
     var dir = from > to ? -1 : 1;
     for (;;) {
       if (from == to) { return from }
@@ -292,7 +296,7 @@
     }
   }
 
-  // BIDI HELPERS
+  
 
   function iterateBidiSections(order, from, to, f) {
     if (!order) { return f(from, to, "ltr", 0) }
@@ -326,33 +330,33 @@
     return found != null ? found : bidiOther
   }
 
-  // Bidirectional ordering algorithm
-  // See http://unicode.org/reports/tr9/tr9-13.html for the algorithm
-  // that this (partially) implements.
+  
+  
+  
 
-  // One-char codes used for character types:
-  // L (L):   Left-to-Right
-  // R (R):   Right-to-Left
-  // r (AL):  Right-to-Left Arabic
-  // 1 (EN):  European Number
-  // + (ES):  European Number Separator
-  // % (ET):  European Number Terminator
-  // n (AN):  Arabic Number
-  // , (CS):  Common Number Separator
-  // m (NSM): Non-Spacing Mark
-  // b (BN):  Boundary Neutral
-  // s (B):   Paragraph Separator
-  // t (S):   Segment Separator
-  // w (WS):  Whitespace
-  // N (ON):  Other Neutrals
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
-  // Returns null if characters are ordered as they appear
-  // (left-to-right), or an array of sections ({from, to, level}
-  // objects) in the order in which they occur visually.
+  
+  
+  
   var bidiOrdering = (function() {
-    // Character types for codepoints 0 to 0xff
+    
     var lowTypes = "bbbbbbbbbtstwsbbbbbbbbbbbbbbssstwNN%%%NNNNNN,N,N1111111111NNNNNNNLLLLLLLLLLLLLLLLLLLLLLLLLLNNNNNNLLLLLLLLLLLLLLLLLLLLLLLLLLNNNNbbbbbbsbbbbbbbbbbbbbbbbbbbbbbbbbb,N%%%%NNNNLNNNNN%%11NLNNN1LNNNNNLLLLLLLLLLLLLLLLLLLLLLLNLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLN";
-    // Character types for codepoints 0x600 to 0x6f9
+    
     var arabicTypes = "nnnnnnNNr%%r,rNNmmmmmmmmmmmrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrmmmmmmmmmmmmmmmmmmmmmnnnnnnnnnn%nnrrrmrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrmmmmmmmnNmmmmmmrrmmNmmmmrr1111111111";
     function charType(code) {
       if (code <= 0xf7) { return lowTypes.charAt(code) }
@@ -380,30 +384,30 @@
       for (var i = 0; i < len; ++i)
         { types.push(charType(str.charCodeAt(i))); }
 
-      // W1. Examine each non-spacing mark (NSM) in the level run, and
-      // change the type of the NSM to the type of the previous
-      // character. If the NSM is at the start of the level run, it will
-      // get the type of sor.
+      
+      
+      
+      
       for (var i$1 = 0, prev = outerType; i$1 < len; ++i$1) {
         var type = types[i$1];
         if (type == "m") { types[i$1] = prev; }
         else { prev = type; }
       }
 
-      // W2. Search backwards from each instance of a European number
-      // until the first strong type (R, L, AL, or sor) is found. If an
-      // AL is found, change the type of the European number to Arabic
-      // number.
-      // W3. Change all ALs to R.
+      
+      
+      
+      
+      
       for (var i$2 = 0, cur = outerType; i$2 < len; ++i$2) {
         var type$1 = types[i$2];
         if (type$1 == "1" && cur == "r") { types[i$2] = "n"; }
         else if (isStrong.test(type$1)) { cur = type$1; if (type$1 == "r") { types[i$2] = "R"; } }
       }
 
-      // W4. A single European separator between two European numbers
-      // changes to a European number. A single common separator between
-      // two numbers of the same type changes to that type.
+      
+      
+      
       for (var i$3 = 1, prev$1 = types[0]; i$3 < len - 1; ++i$3) {
         var type$2 = types[i$3];
         if (type$2 == "+" && prev$1 == "1" && types[i$3+1] == "1") { types[i$3] = "1"; }
@@ -412,10 +416,10 @@
         prev$1 = type$2;
       }
 
-      // W5. A sequence of European terminators adjacent to European
-      // numbers changes to all European numbers.
-      // W6. Otherwise, separators and terminators change to Other
-      // Neutral.
+      
+      
+      
+      
       for (var i$4 = 0; i$4 < len; ++i$4) {
         var type$3 = types[i$4];
         if (type$3 == ",") { types[i$4] = "N"; }
@@ -428,21 +432,21 @@
         }
       }
 
-      // W7. Search backwards from each instance of a European number
-      // until the first strong type (R, L, or sor) is found. If an L is
-      // found, then change the type of the European number to L.
+      
+      
+      
       for (var i$5 = 0, cur$1 = outerType; i$5 < len; ++i$5) {
         var type$4 = types[i$5];
         if (cur$1 == "L" && type$4 == "1") { types[i$5] = "L"; }
         else if (isStrong.test(type$4)) { cur$1 = type$4; }
       }
 
-      // N1. A sequence of neutrals takes the direction of the
-      // surrounding strong text if the text on both sides has the same
-      // direction. European and Arabic numbers act as if they were R in
-      // terms of their influence on neutrals. Start-of-level-run (sor)
-      // and end-of-level-run (eor) are used at level run boundaries.
-      // N2. Any remaining neutrals take the embedding direction.
+      
+      
+      
+      
+      
+      
       for (var i$6 = 0; i$6 < len; ++i$6) {
         if (isNeutral.test(types[i$6])) {
           var end$1 = (void 0);
@@ -455,11 +459,11 @@
         }
       }
 
-      // Here we depart from the documented algorithm, in order to avoid
-      // building up an actual levels array. Since there are only three
-      // levels (0, 1, 2) in an implementation that doesn't take
-      // explicit embedding into account, we can build up the order on
-      // the fly, without following the level-based algorithm.
+      
+      
+      
+      
+      
       var order = [], m;
       for (var i$7 = 0; i$7 < len;) {
         if (countsAsLeft.test(types[i$7])) {
@@ -496,19 +500,19 @@
     }
   })();
 
-  // Get the bidi ordering for the given line (and cache it). Returns
-  // false for lines that are fully left-to-right, and an array of
-  // BidiSpan objects otherwise.
+  
+  
+  
   function getOrder(line, direction) {
     var order = line.order;
     if (order == null) { order = line.order = bidiOrdering(line.text, direction); }
     return order
   }
 
-  // EVENT HANDLING
+  
 
-  // Lightweight event framework. on/off also work on DOM nodes,
-  // registering native DOM handlers.
+  
+  
 
   var noHandlers = [];
 
@@ -542,16 +546,16 @@
     }
   }
 
-  function signal(emitter, type /*, values...*/) {
+  function signal(emitter, type  ) {
     var handlers = getHandlers(emitter, type);
     if (!handlers.length) { return }
     var args = Array.prototype.slice.call(arguments, 2);
     for (var i = 0; i < handlers.length; ++i) { handlers[i].apply(null, args); }
   }
 
-  // The DOM events that CodeMirror handles can be overridden by
-  // registering a (non-DOM) handler on the editor for the event name,
-  // and preventDefault-ing the event in that handler.
+  
+  
+  
   function signalDOMEvent(cm, e, override) {
     if (typeof e == "string")
       { e = {type: e, preventDefault: function() { this.defaultPrevented = true; }}; }
@@ -571,15 +575,15 @@
     return getHandlers(emitter, type).length > 0
   }
 
-  // Add on and off methods to a constructor's prototype, to make
-  // registering events on such objects more convenient.
+  
+  
   function eventMixin(ctor) {
     ctor.prototype.on = function(type, f) {on(this, type, f);};
     ctor.prototype.off = function(type, f) {off(this, type, f);};
   }
 
-  // Due to the fact that we still support jurassic IE versions, some
-  // compatibility wrappers are needed.
+  
+  
 
   function e_preventDefault(e) {
     if (e.preventDefault) { e.preventDefault(); }
@@ -606,10 +610,10 @@
     return b
   }
 
-  // Detect drag-and-drop
+  
   var dragAndDrop = function() {
-    // There is *some* kind of drag-and-drop support in IE6-8, but I
-    // couldn't get it to work yet.
+    
+    
     if (ie && ie_version < 9) { return false }
     var div = elt('div');
     return "draggable" in div || "dragDrop" in div
@@ -629,7 +633,7 @@
     return node
   }
 
-  // Feature-detect IE's crummy client rect reporting for bidi text
+  
   var badBidiRects;
   function hasBadBidiRects(measure) {
     if (badBidiRects != null) { return badBidiRects }
@@ -637,12 +641,12 @@
     var r0 = range(txt, 0, 1).getBoundingClientRect();
     var r1 = range(txt, 1, 2).getBoundingClientRect();
     removeChildren(measure);
-    if (!r0 || r0.left == r0.right) { return false } // Safari returns null in some cases (#2780)
+    if (!r0 || r0.left == r0.right) { return false } 
     return badBidiRects = (r1.right - r0.right < 3)
   }
 
-  // See if "".split is the broken IE version, if so, provide an
-  // alternative way to split lines.
+  
+  
   var splitLinesAuto = "\n\nb".split(/\n/).length != 3 ? function (string) {
     var pos = 0, result = [], l = string.length;
     while (pos <= l) {
@@ -688,12 +692,12 @@
     return badZoomedRects = Math.abs(normal.left - fromRange.left) > 1
   }
 
-  // Known modes, by name and by MIME
+  
   var modes = {}, mimeModes = {};
 
-  // Extra arguments are stored as the mode's dependencies, which is
-  // used by (legacy) mechanisms like loadmode.js to automatically
-  // load a mode. (Preferred mechanism is the require/define calls.)
+  
+  
+  
   function defineMode(name, mode) {
     if (arguments.length > 2)
       { mode.dependencies = Array.prototype.slice.call(arguments, 2); }
@@ -704,8 +708,8 @@
     mimeModes[mime] = spec;
   }
 
-  // Given a MIME type, a {name, ...options} config object, or a name
-  // string, return a mode config object.
+  
+  
   function resolveMode(spec) {
     if (typeof spec == "string" && mimeModes.hasOwnProperty(spec)) {
       spec = mimeModes[spec];
@@ -723,8 +727,8 @@
     else { return spec || {name: "null"} }
   }
 
-  // Given a mode spec (anything that resolveMode accepts), find and
-  // initialize an actual mode object.
+  
+  
   function getMode(options, spec) {
     spec = resolveMode(spec);
     var mfactory = modes[spec.name];
@@ -746,8 +750,8 @@
     return modeObj
   }
 
-  // This can be used to attach properties to mode objects from
-  // outside the actual mode definition.
+  
+  
   var modeExtensions = {};
   function extendMode(mode, properties) {
     var exts = modeExtensions.hasOwnProperty(mode) ? modeExtensions[mode] : (modeExtensions[mode] = {});
@@ -766,8 +770,8 @@
     return nstate
   }
 
-  // Given a mode and a state (for that mode), find the inner mode and
-  // state at the position that the state refers to.
+  
+  
   function innerMode(mode, state) {
     var info;
     while (mode.innerMode) {
@@ -783,10 +787,10 @@
     return mode.startState ? mode.startState(a1, a2) : true
   }
 
-  // STRING STREAM
+  
 
-  // Fed to the mode parsers, provides helper functions to make
-  // parsers more succinct.
+  
+  
 
   var StringStream = function(string, tabSize, lineOracle) {
     this.pos = this.start = 0;
@@ -870,7 +874,7 @@
     return oracle && oracle.baseToken(this.pos)
   };
 
-  // Find the line object corresponding to the given line number.
+  
   function getLine(doc, n) {
     n -= doc.first;
     if (n < 0 || n >= doc.size) { throw new Error("There is no line " + (n + doc.first) + " in the document.") }
@@ -885,8 +889,8 @@
     return chunk.lines[n]
   }
 
-  // Get the part of a document between two positions, as an array of
-  // strings.
+  
+  
   function getBetween(doc, start, end) {
     var out = [], n = start.line;
     doc.iter(start.line, end.line + 1, function (line) {
@@ -898,22 +902,22 @@
     });
     return out
   }
-  // Get the lines between from and to, as array of strings.
+  
   function getLines(doc, from, to) {
     var out = [];
-    doc.iter(from, to, function (line) { out.push(line.text); }); // iter aborts when callback returns truthy value
+    doc.iter(from, to, function (line) { out.push(line.text); }); 
     return out
   }
 
-  // Update the height of a line, propagating the height change
-  // upwards to parent nodes.
+  
+  
   function updateLineHeight(line, height) {
     var diff = height - line.height;
     if (diff) { for (var n = line; n; n = n.parent) { n.height += diff; } }
   }
 
-  // Given a line object, find its line number by walking up through
-  // its parent links.
+  
+  
   function lineNo(line) {
     if (line.parent == null) { return null }
     var cur = line.parent, no = indexOf(cur.lines, line);
@@ -926,8 +930,8 @@
     return no + cur.first
   }
 
-  // Find the line at the given vertical position, using the height
-  // information in the document tree.
+  
+  
   function lineAtHeight(chunk, h) {
     var n = chunk.first;
     outer: do {
@@ -954,7 +958,7 @@
     return String(options.lineNumberFormatter(i + options.firstLineNumber))
   }
 
-  // A Pos instance represents a position within the text.
+  
   function Pos(line, ch, sticky) {
     if ( sticky === void 0 ) sticky = null;
 
@@ -964,8 +968,8 @@
     this.sticky = sticky;
   }
 
-  // Compare two positions, return 0 if they are the same, a negative
-  // number when a is less, and a positive number otherwise.
+  
+  
   function cmp(a, b) { return a.line - b.line || a.ch - b.ch }
 
   function equalCursorPos(a, b) { return a.sticky == b.sticky && cmp(a, b) == 0 }
@@ -974,8 +978,8 @@
   function maxPos(a, b) { return cmp(a, b) < 0 ? b : a }
   function minPos(a, b) { return cmp(a, b) < 0 ? a : b }
 
-  // Most of the external API clips given positions to make sure they
-  // actually exist within the document.
+  
+  
   function clipLine(doc, n) {return Math.max(doc.first, Math.min(n, doc.first + doc.size - 1))}
   function clipPos(doc, pos) {
     if (pos.line < doc.first) { return Pos(doc.first, 0) }
@@ -1044,27 +1048,27 @@
   };
 
 
-  // Compute a style array (an array starting with a mode generation
-  // -- for invalidation -- followed by pairs of end positions and
-  // style strings), which is used to highlight the tokens on the
-  // line.
+  
+  
+  
+  
   function highlightLine(cm, line, context, forceToEnd) {
-    // A styles array always starts with a number identifying the
-    // mode/overlays that it is based on (for easy invalidation).
+    
+    
     var st = [cm.state.modeGen], lineClasses = {};
-    // Compute the base array of styles
+    
     runMode(cm, line.text, cm.doc.mode, context, function (end, style) { return st.push(end, style); },
             lineClasses, forceToEnd);
     var state = context.state;
 
-    // Run overlays, adjust style array.
+    
     var loop = function ( o ) {
       context.baseTokens = st;
       var overlay = cm.state.overlays[o], i = 1, at = 0;
       context.state = true;
       runMode(cm, line.text, overlay.mode, context, function (end, style) {
         var start = i;
-        // Ensure there's a token end at the current position, and that i points at it
+        
         while (at < end) {
           var i_end = st[i];
           if (i_end > end)
@@ -1126,9 +1130,9 @@
     return context
   }
 
-  // Lightweight form of highlight -- proceed over this line and
-  // update state, but don't save a style array. Used for lines that
-  // aren't currently visible.
+  
+  
+  
   function processLine(cm, text, context, startAt) {
     var mode = cm.doc.mode;
     var stream = new StringStream(text, cm.options.tabSize, context);
@@ -1163,7 +1167,7 @@
     this.state = state;
   };
 
-  // Utility for getTokenAt and getLineTokens
+  
   function takeToken(cm, pos, precise, asArray) {
     var doc = cm.doc, mode = doc.mode, style;
     pos = clipPos(doc, pos);
@@ -1192,7 +1196,7 @@
     return type
   }
 
-  // Run the given mode's parser over a line, calling f for each token.
+  
   function runMode(cm, text, mode, context, f, lineClasses, forceToEnd) {
     var flattenSpans = mode.flattenSpans;
     if (flattenSpans == null) { flattenSpans = cm.options.flattenSpans; }
@@ -1223,20 +1227,20 @@
       stream.start = stream.pos;
     }
     while (curStart < stream.pos) {
-      // Webkit seems to refuse to render text nodes longer than 57444
-      // characters, and returns inaccurate measurements in nodes
-      // starting around 5000 chars.
+      
+      
+      
       var pos = Math.min(stream.pos, curStart + 5000);
       f(pos, curStyle);
       curStart = pos;
     }
   }
 
-  // Finds the line to start with when starting a parse. Tries to
-  // find a line with a stateAfter, so that it can start with a
-  // valid state. If that fails, it returns the line with the
-  // smallest indentation, which tends to need the least context to
-  // parse correctly.
+  
+  
+  
+  
+  
   function findStartLine(cm, n, precise) {
     var minindent, minline, doc = cm.doc;
     var lim = precise ? -1 : n - (cm.doc.mode.innerMode ? 1000 : 100);
@@ -1260,9 +1264,9 @@
     var start = doc.first;
     for (var line = n - 1; line > start; line--) {
       var saved = getLine(doc, line).stateAfter;
-      // change is on 3
-      // state on line 1 looked ahead 2 -- so saw 3
-      // test 1 + 2 < 3 should cover this
+      
+      
+      
       if (saved && (!(saved instanceof SavedContext) || line + saved.lookAhead < n)) {
         start = line + 1;
         break
@@ -1271,7 +1275,7 @@
     doc.highlightFrontier = Math.min(doc.highlightFrontier, start);
   }
 
-  // Optimize some code when these features are not used.
+  
   var sawReadOnlySpans = false, sawCollapsedSpans = false;
 
   function seeReadOnlySpans() {
@@ -1282,38 +1286,38 @@
     sawCollapsedSpans = true;
   }
 
-  // TEXTMARKER SPANS
+  
 
   function MarkedSpan(marker, from, to) {
     this.marker = marker;
     this.from = from; this.to = to;
   }
 
-  // Search an array of spans for a span matching the given marker.
+  
   function getMarkedSpanFor(spans, marker) {
     if (spans) { for (var i = 0; i < spans.length; ++i) {
       var span = spans[i];
       if (span.marker == marker) { return span }
     } }
   }
-  // Remove a span from an array, returning undefined if no spans are
-  // left (we don't store arrays for lines without spans).
+  
+  
   function removeMarkedSpan(spans, span) {
     var r;
     for (var i = 0; i < spans.length; ++i)
       { if (spans[i] != span) { (r || (r = [])).push(spans[i]); } }
     return r
   }
-  // Add a span to a line.
+  
   function addMarkedSpan(line, span) {
     line.markedSpans = line.markedSpans ? line.markedSpans.concat([span]) : [span];
     span.marker.attachLine(line);
   }
 
-  // Used for the algorithm that adjusts markers for a change in the
-  // document. These functions cut an array of spans at a given
-  // character position, returning an array of remaining chunks (or
-  // undefined if nothing remains).
+  
+  
+  
+  
   function markedSpansBefore(old, startCh, isInsert) {
     var nw;
     if (old) { for (var i = 0; i < old.length; ++i) {
@@ -1340,12 +1344,12 @@
     return nw
   }
 
-  // Given a change object, compute the new set of marker spans that
-  // cover the line in which the change took place. Removes spans
-  // entirely within the change, reconnects spans belonging to the
-  // same marker that appear on both sides of the change, and cuts off
-  // spans partially within the change. Returns an array of span
-  // arrays with one element for each line in (after) the change.
+  
+  
+  
+  
+  
+  
   function stretchSpansOverChange(doc, change) {
     if (change.full) { return null }
     var oldFirst = isLine(doc, change.from.line) && getLine(doc, change.from.line).markedSpans;
@@ -1353,14 +1357,14 @@
     if (!oldFirst && !oldLast) { return null }
 
     var startCh = change.from.ch, endCh = change.to.ch, isInsert = cmp(change.from, change.to) == 0;
-    // Get the spans that 'stick out' on both sides
+    
     var first = markedSpansBefore(oldFirst, startCh, isInsert);
     var last = markedSpansAfter(oldLast, endCh, isInsert);
 
-    // Next, merge those two ends
+    
     var sameLine = change.text.length == 1, offset = lst(change.text).length + (sameLine ? startCh : 0);
     if (first) {
-      // Fix up .to properties of first
+      
       for (var i = 0; i < first.length; ++i) {
         var span = first[i];
         if (span.to == null) {
@@ -1371,7 +1375,7 @@
       }
     }
     if (last) {
-      // Fix up .from in last (or move them into first in case of sameLine)
+      
       for (var i$1 = 0; i$1 < last.length; ++i$1) {
         var span$1 = last[i$1];
         if (span$1.to != null) { span$1.to += offset; }
@@ -1387,13 +1391,13 @@
         }
       }
     }
-    // Make sure we didn't create any zero-length spans
+    
     if (first) { first = clearEmptySpans(first); }
     if (last && last != first) { last = clearEmptySpans(last); }
 
     var newMarkers = [first];
     if (!sameLine) {
-      // Fill gap with whole-line-spans
+      
       var gap = change.text.length - 2, gapMarkers;
       if (gap > 0 && first)
         { for (var i$2 = 0; i$2 < first.length; ++i$2)
@@ -1406,8 +1410,8 @@
     return newMarkers
   }
 
-  // Remove spans that are empty and don't have a clearWhenEmpty
-  // option of false.
+  
+  
   function clearEmptySpans(spans) {
     for (var i = 0; i < spans.length; ++i) {
       var span = spans[i];
@@ -1418,7 +1422,7 @@
     return spans
   }
 
-  // Used to 'clip' out readOnly ranges when making a change.
+  
   function removeReadOnlyRanges(doc, from, to) {
     var markers = null;
     doc.iter(from.line, to.line + 1, function (line) {
@@ -1447,7 +1451,7 @@
     return parts
   }
 
-  // Connect or disconnect spans from a line.
+  
   function detachMarkedSpans(line) {
     var spans = line.markedSpans;
     if (!spans) { return }
@@ -1462,14 +1466,14 @@
     line.markedSpans = spans;
   }
 
-  // Helpers used when computing which overlapping collapsed span
-  // counts as the larger one.
+  
+  
   function extraLeft(marker) { return marker.inclusiveLeft ? -1 : 0 }
   function extraRight(marker) { return marker.inclusiveRight ? 1 : 0 }
 
-  // Returns a number indicating which of two overlapping collapsed
-  // spans is larger (and thus includes the other). Falls back to
-  // comparing ids when the spans cover exactly the same range.
+  
+  
+  
   function compareCollapsedMarkers(a, b) {
     var lenDiff = a.lines.length - b.lines.length;
     if (lenDiff != 0) { return lenDiff }
@@ -1481,8 +1485,8 @@
     return b.id - a.id
   }
 
-  // Find out whether a line ends or starts in a collapsed span. If
-  // so, return the marker for that span.
+  
+  
   function collapsedSpanAtSide(line, start) {
     var sps = sawCollapsedSpans && line.markedSpans, found;
     if (sps) { for (var sp = (void 0), i = 0; i < sps.length; ++i) {
@@ -1506,9 +1510,9 @@
     return found
   }
 
-  // Test whether there exists a collapsed span that partially
-  // overlaps (covers the start or end, but not both) of a new span.
-  // Such overlap is not allowed.
+  
+  
+  
   function conflictingCollapsedRange(doc, lineNo$$1, from, to, marker) {
     var line = getLine(doc, lineNo$$1);
     var sps = sawCollapsedSpans && line.markedSpans;
@@ -1525,10 +1529,10 @@
     } }
   }
 
-  // A visual line is a line as drawn on the screen. Folding, for
-  // example, can cause multiple logical lines to appear on the same
-  // visual line. This finds the start of the visual line that the
-  // given line is part of (usually that is the line itself).
+  
+  
+  
+  
   function visualLine(line) {
     var merged;
     while (merged = collapsedSpanAtStart(line))
@@ -1543,8 +1547,8 @@
     return line
   }
 
-  // Returns an array of logical lines that continue the visual line
-  // started by the argument, or undefined if there are no such lines.
+  
+  
   function visualLineContinued(line) {
     var merged, lines;
     while (merged = collapsedSpanAtEnd(line)) {
@@ -1554,16 +1558,16 @@
     return lines
   }
 
-  // Get the line number of the start of the visual line that the
-  // given line number is part of.
+  
+  
   function visualLineNo(doc, lineN) {
     var line = getLine(doc, lineN), vis = visualLine(line);
     if (line == vis) { return lineN }
     return lineNo(vis)
   }
 
-  // Get the line number of the start of the next visual line after
-  // the given line.
+  
+  
   function visualLineEndNo(doc, lineN) {
     if (lineN > doc.lastLine()) { return lineN }
     var line = getLine(doc, lineN), merged;
@@ -1573,9 +1577,9 @@
     return lineNo(line) + 1
   }
 
-  // Compute whether a line is hidden. Lines count as hidden when they
-  // are part of a visual line that starts with another line, or when
-  // they are entirely covered by collapsed, non-widget span.
+  
+  
+  
   function lineIsHidden(doc, line) {
     var sps = sawCollapsedSpans && line.markedSpans;
     if (sps) { for (var sp = (void 0), i = 0; i < sps.length; ++i) {
@@ -1603,7 +1607,7 @@
     }
   }
 
-  // Find the height above the given line.
+  
   function heightAtLine(lineObj) {
     lineObj = visualLine(lineObj);
 
@@ -1623,9 +1627,9 @@
     return h
   }
 
-  // Compute the character length of a line, taking into account
-  // collapsed ranges (see markText) that might hide parts, and join
-  // other lines onto it.
+  
+  
+  
   function lineLength(line) {
     if (line.height == 0) { return 0 }
     var len = line.text.length, merged, cur = line;
@@ -1644,7 +1648,7 @@
     return len
   }
 
-  // Find the longest line in the document.
+  
   function findMaxLine(cm) {
     var d = cm.display, doc = cm.doc;
     d.maxLine = getLine(doc, doc.first);
@@ -1659,10 +1663,10 @@
     });
   }
 
-  // LINE DATA STRUCTURE
+  
 
-  // Line objects. These hold state related to a line, including
-  // highlighting info (the styles array).
+  
+  
   var Line = function(text, markedSpans, estimateHeight) {
     this.text = text;
     attachMarkedSpans(this, markedSpans);
@@ -1672,9 +1676,9 @@
   Line.prototype.lineNo = function () { return lineNo(this) };
   eventMixin(Line);
 
-  // Change the content (text, markers) of a line. Automatically
-  // invalidates cached information and tries to re-estimate the
-  // line's height.
+  
+  
+  
   function updateLine(line, text, markedSpans, estimateHeight) {
     line.text = text;
     if (line.stateAfter) { line.stateAfter = null; }
@@ -1686,15 +1690,15 @@
     if (estHeight != line.height) { updateLineHeight(line, estHeight); }
   }
 
-  // Detach a line from the document tree and its markers.
+  
   function cleanUpLine(line) {
     line.parent = null;
     detachMarkedSpans(line);
   }
 
-  // Convert a style as returned by a mode (either null, or a string
-  // containing one or more styles) to a CSS style. This is cached,
-  // and also looks for line-wide styles.
+  
+  
+  
   var styleToClassCache = {}, styleToClassCacheWithMode = {};
   function interpretTokenStyle(style, options) {
     if (!style || /^\s*$/.test(style)) { return null }
@@ -1703,15 +1707,15 @@
       (cache[style] = style.replace(/\S+/g, "cm-$&"))
   }
 
-  // Render the DOM representation of the text of a line. Also builds
-  // up a 'line map', which points at the DOM nodes that represent
-  // specific stretches of text, and is used by the measuring code.
-  // The returned object contains the DOM node, this map, and
-  // information about line-wide styles that were set by the mode.
+  
+  
+  
+  
+  
   function buildLineContent(cm, lineView) {
-    // The padding-right forces the element to have a 'border', which
-    // is needed on Webkit to be able to get line-level bounding
-    // rectangles for it (in measureChar).
+    
+    
+    
     var content = eltP("span", null, null, webkit ? "padding-right: .1px" : null);
     var builder = {pre: eltP("pre", [content], "CodeMirror-line"), content: content,
                    col: 0, pos: 0, cm: cm,
@@ -1719,13 +1723,13 @@
                    splitSpaces: cm.getOption("lineWrapping")};
     lineView.measure = {};
 
-    // Iterate over the logical lines that make up this visual line.
+    
     for (var i = 0; i <= (lineView.rest ? lineView.rest.length : 0); i++) {
       var line = i ? lineView.rest[i - 1] : lineView.line, order = (void 0);
       builder.pos = 0;
       builder.addToken = buildToken;
-      // Optionally wire in some hacks into the token-rendering
-      // algorithm, to deal with browser quirks.
+      
+      
       if (hasBadBidiRects(cm.display.measure) && (order = getOrder(line, cm.doc.direction)))
         { builder.addToken = buildTokenBadBidi(builder.addToken, order); }
       builder.map = [];
@@ -1738,11 +1742,11 @@
           { builder.textClass = joinClasses(line.styleClasses.textClass, builder.textClass || ""); }
       }
 
-      // Ensure at least a single node is present, for measuring.
+      
       if (builder.map.length == 0)
         { builder.map.push(0, 0, builder.content.appendChild(zeroWidthElement(cm.display.measure))); }
 
-      // Store the map and a cache object for the current logical line
+      
       if (i == 0) {
         lineView.measure.map = builder.map;
         lineView.measure.cache = {};
@@ -1752,7 +1756,7 @@
       }
     }
 
-    // See issue #2901
+    
     if (webkit) {
       var last = builder.content.lastChild;
       if (/\bcm-tab\b/.test(last.className) || (last.querySelector && last.querySelector(".cm-tab")))
@@ -1773,8 +1777,8 @@
     return token
   }
 
-  // Build up the DOM representation for a single token, and add it to
-  // the line map. Takes care to render special characters separately.
+  
+  
   function buildToken(builder, text, style, startStyle, endStyle, css, attributes) {
     if (!text) { return }
     var displayText = builder.splitSpaces ? splitSpaces(text, builder.trailingSpace) : text;
@@ -1840,8 +1844,8 @@
     builder.content.appendChild(content);
   }
 
-  // Change some spaces to NBSP to prevent the browser from collapsing
-  // trailing spaces at the end of a line when rendering text (issue #1362).
+  
+  
   function splitSpaces(text, trailingBefore) {
     if (text.length > 1 && !/  /.test(text)) { return text }
     var spaceBefore = trailingBefore, result = "";
@@ -1855,14 +1859,14 @@
     return result
   }
 
-  // Work around nonsense dimensions being reported for stretches of
-  // right-to-left text.
+  
+  
   function buildTokenBadBidi(inner, order) {
     return function (builder, text, style, startStyle, endStyle, css, attributes) {
       style = style ? style + " cm-force-border" : "cm-force-border";
       var start = builder.pos, end = start + text.length;
       for (;;) {
-        // Find the part that overlaps with the start of this text
+        
         var part = (void 0);
         for (var i = 0; i < order.length; i++) {
           part = order[i];
@@ -1893,8 +1897,8 @@
     builder.trailingSpace = false;
   }
 
-  // Outputs a number of spans to make up a line, taking highlighting
-  // and marked text into account.
+  
+  
   function insertLineContent(line, builder, styles) {
     var spans = line.markedSpans, allText = line.text, at = 0;
     if (!spans) {
@@ -1906,7 +1910,7 @@
     var len = allText.length, pos = 0, i = 1, text = "", style, css;
     var nextChange = 0, spanStyle, spanEndStyle, spanStartStyle, collapsed, attributes;
     for (;;) {
-      if (nextChange == pos) { // Update current marker set
+      if (nextChange == pos) { 
         spanStyle = spanEndStyle = spanStartStyle = css = "";
         attributes = null;
         collapsed = null; nextChange = Infinity;
@@ -1924,8 +1928,8 @@
             if (m.css) { css = (css ? css + ";" : "") + m.css; }
             if (m.startStyle && sp.from == pos) { spanStartStyle += " " + m.startStyle; }
             if (m.endStyle && sp.to == nextChange) { (endStyles || (endStyles = [])).push(m.endStyle, sp.to); }
-            // support for the old title property
-            // https://github.com/codemirror/CodeMirror/pull/5673
+            
+            
             if (m.title) { (attributes || (attributes = {})).title = m.title; }
             if (m.attributes) {
               for (var attr in m.attributes)
@@ -1971,21 +1975,21 @@
   }
 
 
-  // These objects are used to represent the visible (currently drawn)
-  // part of the document. A LineView may correspond to multiple
-  // logical lines, if those are connected by collapsed ranges.
+  
+  
+  
   function LineView(doc, line, lineN) {
-    // The starting line
+    
     this.line = line;
-    // Continuing lines, if any
+    
     this.rest = visualLineContinued(line);
-    // Number of logical lines in this visual line
+    
     this.size = this.rest ? lineNo(lst(this.rest)) - lineN + 1 : 1;
     this.node = this.text = null;
     this.hidden = lineIsHidden(doc, line);
   }
 
-  // Create a range of LineView objects for the given lines.
+  
   function buildViewArray(cm, from, to) {
     var array = [], nextPos;
     for (var pos = from; pos < to; pos = nextPos) {
@@ -2010,8 +2014,8 @@
   }
 
   function fireCallbacksForOps(group) {
-    // Calls delayed callbacks and cursorActivity handlers until no
-    // new ones appear
+    
+    
     var callbacks = group.delayedCallbacks, i = 0;
     do {
       for (; i < callbacks.length; i++)
@@ -2038,14 +2042,14 @@
 
   var orphanDelayedCallbacks = null;
 
-  // Often, we want to signal events at a point where we are in the
-  // middle of some work, but don't want the handler to start calling
-  // other methods on the editor, which might be in an inconsistent
-  // state or simply not expect any other events to happen.
-  // signalLater looks whether there are any handlers, and schedules
-  // them to be executed when the last operation ends, or, if no
-  // operation is active, when a timeout fires.
-  function signalLater(emitter, type /*, values...*/) {
+  
+  
+  
+  
+  
+  
+  
+  function signalLater(emitter, type  ) {
     var arr = getHandlers(emitter, type);
     if (!arr.length) { return }
     var args = Array.prototype.slice.call(arguments, 2), list;
@@ -2071,9 +2075,9 @@
     for (var i = 0; i < delayed.length; ++i) { delayed[i](); }
   }
 
-  // When an aspect of a line changes, a string is added to
-  // lineView.changes. This updates the relevant part of the line's
-  // DOM structure.
+  
+  
+  
   function updateLineForChanges(cm, lineView, lineN, dims) {
     for (var j = 0; j < lineView.changes.length; j++) {
       var type = lineView.changes[j];
@@ -2085,8 +2089,8 @@
     lineView.changes = null;
   }
 
-  // Lines with gutter elements, widgets or a background class need to
-  // be wrapped, and have the extra elements added to the wrapper div
+  
+  
   function ensureLineWrapped(lineView) {
     if (lineView.node == lineView.text) {
       lineView.node = elt("div", null, null, "position: relative");
@@ -2111,8 +2115,8 @@
     }
   }
 
-  // Wrapper around buildLineContent which will reuse the structure
-  // in display.externalMeasured when possible.
+  
+  
   function getLineContent(cm, lineView) {
     var ext = cm.display.externalMeasured;
     if (ext && ext.line == lineView.line) {
@@ -2123,9 +2127,9 @@
     return buildLineContent(cm, lineView)
   }
 
-  // Redraw the line's text. Interacts with the background and text
-  // classes because the mode may output tokens that influence these
-  // classes.
+  
+  
+  
   function updateLineText(cm, lineView) {
     var cls = lineView.text.className;
     var built = getLineContent(cm, lineView);
@@ -2199,7 +2203,7 @@
     insertLineWidgets(cm, lineView, dims);
   }
 
-  // Build a line's DOM representation from scratch
+  
   function buildLineElement(cm, lineView, lineN, dims) {
     var built = getLineContent(cm, lineView);
     lineView.text = lineView.node = built.pre;
@@ -2212,8 +2216,8 @@
     return lineView.node
   }
 
-  // A lineView may contain multiple logical lines (when merged by
-  // collapsed spans). The widgets for all of them need to be drawn.
+  
+  
   function insertLineWidgets(cm, lineView, dims) {
     insertLineWidgetsFor(cm, lineView.line, lineView, dims, true);
     if (lineView.rest) { for (var i = 0; i < lineView.rest.length; i++)
@@ -2269,7 +2273,7 @@
     return widget.height = widget.node.parentNode.offsetHeight
   }
 
-  // Return true when the given mouse event happened in a widget
+  
   function eventInWidget(display, e) {
     for (var n = e_target(e); n != display.wrapper; n = n.parentNode) {
       if (!n || (n.nodeType == 1 && n.getAttribute("cm-ignore-events") == "true") ||
@@ -2278,7 +2282,7 @@
     }
   }
 
-  // POSITION MEASUREMENT
+  
 
   function paddingTop(display) {return display.lineSpace.offsetTop}
   function paddingVert(display) {return display.mover.offsetHeight - display.lineSpace.offsetHeight}
@@ -2299,10 +2303,10 @@
     return cm.display.scroller.clientHeight - scrollGap(cm) - cm.display.barHeight
   }
 
-  // Ensure the lineView.wrapping.heights array is populated. This is
-  // an array of bottom offsets for the lines that make up a drawn
-  // line. When lineWrapping is on, there might be more than one
-  // height.
+  
+  
+  
+  
   function ensureLineHeights(cm, lineView, rect) {
     var wrapping = cm.options.lineWrapping;
     var curWidth = wrapping && displayWidth(cm);
@@ -2321,9 +2325,9 @@
     }
   }
 
-  // Find a line map (mapping character offsets to text nodes) and a
-  // measurement cache for the given line number. (A line view might
-  // contain multiple lines when collapsed ranges are present.)
+  
+  
+  
   function mapFromLineView(lineView, line, lineN) {
     if (lineView.line == line)
       { return {map: lineView.measure.map, cache: lineView.measure.cache} }
@@ -2335,8 +2339,8 @@
         { return {map: lineView.measure.maps[i$1], cache: lineView.measure.caches[i$1], before: true} } }
   }
 
-  // Render a line into the hidden node display.externalMeasured. Used
-  // when measurement is needed for a line that's not in the viewport.
+  
+  
   function updateExternalMeasurement(cm, line) {
     line = visualLine(line);
     var lineN = lineNo(line);
@@ -2348,13 +2352,13 @@
     return view
   }
 
-  // Get a {top, bottom, left, right} box (in line-local coordinates)
-  // for a given character.
+  
+  
   function measureChar(cm, line, ch, bias) {
     return measureCharPrepared(cm, prepareMeasureForLine(cm, line), ch, bias)
   }
 
-  // Find a line view that corresponds to the given line number.
+  
   function findViewForLine(cm, lineN) {
     if (lineN >= cm.display.viewFrom && lineN < cm.display.viewTo)
       { return cm.display.view[findViewIndex(cm, lineN)] }
@@ -2363,11 +2367,11 @@
       { return ext }
   }
 
-  // Measurement can be split in two steps, the set-up work that
-  // applies to the whole line, and the measurement of the actual
-  // character. Functions like coordsChar, that need to do a lot of
-  // measurements in a row, can thus ensure that the set-up work is
-  // only done once.
+  
+  
+  
+  
+  
   function prepareMeasureForLine(cm, line) {
     var lineN = lineNo(line);
     var view = findViewForLine(cm, lineN);
@@ -2388,8 +2392,8 @@
     }
   }
 
-  // Given a prepared measurement object, measures the position of an
-  // actual character (or fetches it from the cache).
+  
+  
   function measureCharPrepared(cm, prepared, ch, bias, varHeight) {
     if (prepared.before) { ch = -1; }
     var key = ch + (bias || ""), found;
@@ -2414,8 +2418,8 @@
 
   function nodeAndOffsetInLineMap(map$$1, ch, bias) {
     var node, start, end, collapse, mStart, mEnd;
-    // First, search the line map for the text node corresponding to,
-    // or closest to, the target character.
+    
+    
     for (var i = 0; i < map$$1.length; i += 3) {
       mStart = map$$1[i];
       mEnd = map$$1[i + 1];
@@ -2465,8 +2469,8 @@
     var node = place.node, start = place.start, end = place.end, collapse = place.collapse;
 
     var rect;
-    if (node.nodeType == 3) { // If it is a text node, use a range to retrieve the coordinates.
-      for (var i$1 = 0; i$1 < 4; i$1++) { // Retry a maximum of 4 times when nonsense rectangles are returned
+    if (node.nodeType == 3) { 
+      for (var i$1 = 0; i$1 < 4; i$1++) { 
         while (start && isExtendingChar(prepared.line.text.charAt(place.coverStart + start))) { --start; }
         while (place.coverStart + end < place.coverEnd && isExtendingChar(prepared.line.text.charAt(place.coverStart + end))) { ++end; }
         if (ie && ie_version < 9 && start == 0 && end == place.coverEnd - place.coverStart)
@@ -2479,7 +2483,7 @@
         collapse = "right";
       }
       if (ie && ie_version < 11) { rect = maybeUpdateRectForZooming(cm.display.measure, rect); }
-    } else { // If it is a widget, simply get the box for the whole widget.
+    } else { 
       if (start > 0) { collapse = bias = "right"; }
       var rects;
       if (cm.options.lineWrapping && (rects = node.getClientRects()).length > 1)
@@ -2511,8 +2515,8 @@
     return result
   }
 
-  // Work around problem with bounding client rects on ranges being
-  // returned incorrectly when zoomed on IE10 and below.
+  
+  
   function maybeUpdateRectForZooming(measure, rect) {
     if (!window.screen || screen.logicalXDPI == null ||
         screen.logicalXDPI == screen.deviceXDPI || !hasBadZoomedRects(measure))
@@ -2547,9 +2551,9 @@
   }
 
   function pageScrollX() {
-    // Work around https://bugs.chromium.org/p/chromium/issues/detail?id=489206
-    // which causes page_Offset and bounding client rects to use
-    // different reference viewports and invalidate our calculations.
+    
+    
+    
     if (chrome && android) { return -(document.body.getBoundingClientRect().left - parseInt(getComputedStyle(document.body).marginLeft)) }
     return window.pageXOffset || (document.documentElement || document.body).scrollLeft
   }
@@ -2565,10 +2569,10 @@
     return height
   }
 
-  // Converts a {top, bottom, left, right} box from line-local
-  // coordinates into another coordinate system. Context may be one of
-  // "line", "div" (display.lineDiv), "local"./null (editor), "window",
-  // or "page".
+  
+  
+  
+  
   function intoCoordSystem(cm, lineObj, rect, context, includeWidgets) {
     if (!includeWidgets) {
       var height = widgetTopHeight(lineObj);
@@ -2589,12 +2593,12 @@
     return rect
   }
 
-  // Coverts a box from "div" coords to another coordinate system.
-  // Context may be "window", "page", "div", or "local"./null.
+  
+  
   function fromCoordSystem(cm, coords, context) {
     if (context == "div") { return coords }
     var left = coords.left, top = coords.top;
-    // First move into "page" coordinate system
+    
     if (context == "page") {
       left -= pageScrollX();
       top -= pageScrollY();
@@ -2613,22 +2617,22 @@
     return intoCoordSystem(cm, lineObj, measureChar(cm, lineObj, pos.ch, bias), context)
   }
 
-  // Returns a box for a given cursor position, which may have an
-  // 'other' property containing the position of the secondary cursor
-  // on a bidi boundary.
-  // A cursor Pos(line, char, "before") is on the same visual line as `char - 1`
-  // and after `char - 1` in writing order of `char - 1`
-  // A cursor Pos(line, char, "after") is on the same visual line as `char`
-  // and before `char` in writing order of `char`
-  // Examples (upper-case letters are RTL, lower-case are LTR):
-  //     Pos(0, 1, ...)
-  //     before   after
-  // ab     a|b     a|b
-  // aB     a|B     aB|
-  // Ab     |Ab     A|b
-  // AB     B|A     B|A
-  // Every position after the last character on a line is considered to stick
-  // to the last character on the line.
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   function cursorCoords(cm, pos, context, lineObj, preparedMeasure, varHeight) {
     lineObj = lineObj || getLine(cm.doc, pos.line);
     if (!preparedMeasure) { preparedMeasure = prepareMeasureForLine(cm, lineObj); }
@@ -2658,8 +2662,8 @@
     return val
   }
 
-  // Used to cheaply estimate the coordinates for a position. Used for
-  // intermediate scroll updates.
+  
+  
   function estimateCoords(cm, pos) {
     var left = 0;
     pos = clipPos(cm.doc, pos);
@@ -2669,12 +2673,12 @@
     return {left: left, right: left, top: top, bottom: top + lineObj.height}
   }
 
-  // Positions returned by coordsChar contain some extra information.
-  // xRel is the relative x position of the input coordinates compared
-  // to the found position (so xRel > 0 means the coordinates are to
-  // the right of the character position, for example). When outside
-  // is true, that means the coordinates lie outside the line's
-  // vertical range.
+  
+  
+  
+  
+  
+  
   function PosWithInfo(line, ch, sticky, outside, xRel) {
     var pos = Pos(line, ch, sticky);
     pos.xRel = xRel;
@@ -2682,8 +2686,8 @@
     return pos
   }
 
-  // Compute the character position closest to the given coordinates.
-  // Input must be lineSpace-local ("div" coordinate system).
+  
+  
   function coordsChar(cm, x, y) {
     var doc = cm.doc;
     y += cm.display.viewOffset;
@@ -2718,39 +2722,39 @@
     return wrappedLineExtent(cm, lineObj, preparedMeasure, targetTop)
   }
 
-  // Returns true if the given side of a box is after the given
-  // coordinates, in top-to-bottom, left-to-right order.
+  
+  
   function boxIsAfter(box, x, y, left) {
     return box.bottom <= y ? false : box.top > y ? true : (left ? box.left : box.right) > x
   }
 
   function coordsCharInner(cm, lineObj, lineNo$$1, x, y) {
-    // Move y into line-local coordinate space
+    
     y -= heightAtLine(lineObj);
     var preparedMeasure = prepareMeasureForLine(cm, lineObj);
-    // When directly calling `measureCharPrepared`, we have to adjust
-    // for the widgets at this line.
+    
+    
     var widgetHeight$$1 = widgetTopHeight(lineObj);
     var begin = 0, end = lineObj.text.length, ltr = true;
 
     var order = getOrder(lineObj, cm.doc.direction);
-    // If the line isn't plain left-to-right text, first figure out
-    // which bidi section the coordinates fall into.
+    
+    
     if (order) {
       var part = (cm.options.lineWrapping ? coordsBidiPartWrapped : coordsBidiPart)
                    (cm, lineObj, lineNo$$1, preparedMeasure, order, x, y);
       ltr = part.level != 1;
-      // The awkward -1 offsets are needed because findFirst (called
-      // on these below) will treat its first bound as inclusive,
-      // second as exclusive, but we want to actually address the
-      // characters in the part's range
+      
+      
+      
+      
       begin = ltr ? part.from : part.to - 1;
       end = ltr ? part.to : part.from - 1;
     }
 
-    // A binary search to find the first character whose bounding box
-    // starts after the coordinates. If we run across any whose box wrap
-    // the coordinates, store that.
+    
+    
+    
     var chAround = null, boxAround = null;
     var ch = findFirst(function (ch) {
       var box = measureCharPrepared(cm, preparedMeasure, ch);
@@ -2764,24 +2768,24 @@
     }, begin, end);
 
     var baseX, sticky, outside = false;
-    // If a box around the coordinates was found, use that
+    
     if (boxAround) {
-      // Distinguish coordinates nearer to the left or right side of the box
+      
       var atLeft = x - boxAround.left < boxAround.right - x, atStart = atLeft == ltr;
       ch = chAround + (atStart ? 0 : 1);
       sticky = atStart ? "after" : "before";
       baseX = atLeft ? boxAround.left : boxAround.right;
     } else {
-      // (Adjust for extended bound, if necessary.)
+      
       if (!ltr && (ch == end || ch == begin)) { ch++; }
-      // To determine which side to associate with, get the box to the
-      // left of the character and compare it's vertical position to the
-      // coordinates
+      
+      
+      
       sticky = ch == 0 ? "after" : ch == lineObj.text.length ? "before" :
         (measureCharPrepared(cm, preparedMeasure, ch - (ltr ? 1 : 0)).bottom + widgetHeight$$1 <= y) == ltr ?
         "after" : "before";
-      // Now get accurate coordinates for this place, in order to get a
-      // base X position
+      
+      
       var coords = cursorCoords(cm, Pos(lineNo$$1, ch, sticky), "line", lineObj, preparedMeasure);
       baseX = coords.left;
       outside = y < coords.top ? -1 : y >= coords.bottom ? 1 : 0;
@@ -2792,19 +2796,19 @@
   }
 
   function coordsBidiPart(cm, lineObj, lineNo$$1, preparedMeasure, order, x, y) {
-    // Bidi parts are sorted left-to-right, and in a non-line-wrapping
-    // situation, we can take this ordering to correspond to the visual
-    // ordering. This finds the first part whose end is after the given
-    // coordinates.
+    
+    
+    
+    
     var index = findFirst(function (i) {
       var part = order[i], ltr = part.level != 1;
       return boxIsAfter(cursorCoords(cm, Pos(lineNo$$1, ltr ? part.to : part.from, ltr ? "before" : "after"),
                                      "line", lineObj, preparedMeasure), x, y, true)
     }, 0, order.length - 1);
     var part = order[index];
-    // If this isn't the first part, the part's start is also after
-    // the coordinates, and the coordinates aren't on the same line as
-    // that start, move one part back.
+    
+    
+    
     if (index > 0) {
       var ltr = part.level != 1;
       var start = cursorCoords(cm, Pos(lineNo$$1, ltr ? part.from : part.to, ltr ? "after" : "before"),
@@ -2816,13 +2820,13 @@
   }
 
   function coordsBidiPartWrapped(cm, lineObj, _lineNo, preparedMeasure, order, x, y) {
-    // In a wrapped line, rtl text on wrapping boundaries can do things
-    // that don't correspond to the ordering in our `order` array at
-    // all, so a binary search doesn't work, and we want to return a
-    // part that only spans one line so that the binary search in
-    // coordsCharInner is safe. As such, we first find the extent of the
-    // wrapped line, and then do a flat search in which we discard any
-    // spans that aren't on the line.
+    
+    
+    
+    
+    
+    
+    
     var ref = wrappedLineExtent(cm, lineObj, preparedMeasure, y);
     var begin = ref.begin;
     var end = ref.end;
@@ -2833,8 +2837,8 @@
       if (p.from >= end || p.to <= begin) { continue }
       var ltr = p.level != 1;
       var endX = measureCharPrepared(cm, preparedMeasure, ltr ? Math.min(end, p.to) - 1 : Math.max(begin, p.from)).right;
-      // Weigh against spans ending before this, so that they are only
-      // picked if nothing ends after
+      
+      
       var dist = endX < x ? x - endX + 1e9 : endX - x;
       if (!part || closestDist > dist) {
         part = p;
@@ -2842,20 +2846,20 @@
       }
     }
     if (!part) { part = order[order.length - 1]; }
-    // Clip the part to the wrapped line.
+    
     if (part.from < begin) { part = {from: begin, to: part.to, level: part.level}; }
     if (part.to > end) { part = {from: part.from, to: end, level: part.level}; }
     return part
   }
 
   var measureText;
-  // Compute the default text height.
+  
   function textHeight(display) {
     if (display.cachedTextHeight != null) { return display.cachedTextHeight }
     if (measureText == null) {
       measureText = elt("pre", null, "CodeMirror-line-like");
-      // Measure a bunch of lines, for browsers that compute
-      // fractional heights.
+      
+      
       for (var i = 0; i < 49; ++i) {
         measureText.appendChild(document.createTextNode("x"));
         measureText.appendChild(elt("br"));
@@ -2869,7 +2873,7 @@
     return height || 1
   }
 
-  // Compute the default character width.
+  
   function charWidth(display) {
     if (display.cachedCharWidth != null) { return display.cachedCharWidth }
     var anchor = elt("span", "xxxxxxxxxx");
@@ -2880,8 +2884,8 @@
     return width || 10
   }
 
-  // Do a bulk-read of the DOM positions and sizes needed to draw the
-  // view, so that we don't interleave reading and writing to the DOM.
+  
+  
   function getDimensions(cm) {
     var d = cm.display, left = {}, width = {};
     var gutterLeft = d.gutters.clientLeft;
@@ -2897,16 +2901,16 @@
             wrapperWidth: d.wrapper.clientWidth}
   }
 
-  // Computes display.scroller.scrollLeft + display.gutters.offsetWidth,
-  // but using getBoundingClientRect to get a sub-pixel-accurate
-  // result.
+  
+  
+  
   function compensateForHScroll(display) {
     return display.scroller.getBoundingClientRect().left - display.sizer.getBoundingClientRect().left
   }
 
-  // Returns a function that estimates the height of a line, to use as
-  // first approximation until the line becomes visible (and is thus
-  // properly measurable).
+  
+  
+  
   function estimateHeight(cm) {
     var th = textHeight(cm.display), wrapping = cm.options.lineWrapping;
     var perLine = wrapping && Math.max(5, cm.display.scroller.clientWidth / charWidth(cm.display) - 3);
@@ -2933,17 +2937,17 @@
     });
   }
 
-  // Given a mouse event, find the corresponding position. If liberal
-  // is false, it checks whether a gutter or scrollbar was clicked,
-  // and returns null if it was. forRect is used by rectangular
-  // selections, and tries to estimate a character position even for
-  // coordinates beyond the right of the text.
+  
+  
+  
+  
+  
   function posFromMouse(cm, e, liberal, forRect) {
     var display = cm.display;
     if (!liberal && e_target(e).getAttribute("cm-not-content") == "true") { return null }
 
     var x, y, space = display.lineSpace.getBoundingClientRect();
-    // Fails unpredictably on IE[67] when mouse is dragged around quickly.
+    
     try { x = e.clientX - space.left; y = e.clientY - space.top; }
     catch (e) { return null }
     var coords = coordsChar(cm, x, y), line;
@@ -2954,8 +2958,8 @@
     return coords
   }
 
-  // Find the view element corresponding to a given line. Return null
-  // when the line isn't visible.
+  
+  
   function findViewIndex(cm, n) {
     if (n >= cm.display.viewTo) { return null }
     n -= cm.display.viewFrom;
@@ -2967,12 +2971,12 @@
     }
   }
 
-  // Updates the display.view data structure for a given change to the
-  // document. From and to are in pre-change coordinates. Lendiff is
-  // the amount of lines added or subtracted by the change. This is
-  // used for changes that span multiple lines, or change the way
-  // lines are divided into visual lines. regLineChange (below)
-  // registers single-line changes.
+  
+  
+  
+  
+  
+  
   function regChange(cm, from, to, lendiff) {
     if (from == null) { from = cm.doc.first; }
     if (to == null) { to = cm.doc.first + cm.doc.size; }
@@ -2985,19 +2989,19 @@
 
     cm.curOp.viewChanged = true;
 
-    if (from >= display.viewTo) { // Change after
+    if (from >= display.viewTo) { 
       if (sawCollapsedSpans && visualLineNo(cm.doc, from) < display.viewTo)
         { resetView(cm); }
-    } else if (to <= display.viewFrom) { // Change before
+    } else if (to <= display.viewFrom) { 
       if (sawCollapsedSpans && visualLineEndNo(cm.doc, to + lendiff) > display.viewFrom) {
         resetView(cm);
       } else {
         display.viewFrom += lendiff;
         display.viewTo += lendiff;
       }
-    } else if (from <= display.viewFrom && to >= display.viewTo) { // Full overlap
+    } else if (from <= display.viewFrom && to >= display.viewTo) { 
       resetView(cm);
-    } else if (from <= display.viewFrom) { // Top overlap
+    } else if (from <= display.viewFrom) { 
       var cut = viewCuttingPoint(cm, to, to + lendiff, 1);
       if (cut) {
         display.view = display.view.slice(cut.index);
@@ -3006,7 +3010,7 @@
       } else {
         resetView(cm);
       }
-    } else if (to >= display.viewTo) { // Bottom overlap
+    } else if (to >= display.viewTo) { 
       var cut$1 = viewCuttingPoint(cm, from, from, -1);
       if (cut$1) {
         display.view = display.view.slice(0, cut$1.index);
@@ -3014,7 +3018,7 @@
       } else {
         resetView(cm);
       }
-    } else { // Gap in the middle
+    } else { 
       var cutTop = viewCuttingPoint(cm, from, from, -1);
       var cutBot = viewCuttingPoint(cm, to, to + lendiff, 1);
       if (cutTop && cutBot) {
@@ -3036,8 +3040,8 @@
     }
   }
 
-  // Register a change to a single line. Type must be one of "text",
-  // "gutter", "class", "widget"
+  
+  
   function regLineChange(cm, line, type) {
     cm.curOp.viewChanged = true;
     var display = cm.display, ext = cm.display.externalMeasured;
@@ -3051,7 +3055,7 @@
     if (indexOf(arr, type) == -1) { arr.push(type); }
   }
 
-  // Clear the view.
+  
   function resetView(cm) {
     cm.display.viewFrom = cm.display.viewTo = cm.doc.first;
     cm.display.view = [];
@@ -3083,8 +3087,8 @@
     return {index: index, lineN: newN}
   }
 
-  // Force the view to cover a given range, adding empty view element
-  // or clipping off existing ones as needed.
+  
+  
   function adjustView(cm, from, to) {
     var display = cm.display, view = display.view;
     if (view.length == 0 || from >= display.viewTo || to <= display.viewFrom) {
@@ -3104,8 +3108,8 @@
     display.viewTo = to;
   }
 
-  // Count the number of lines in the view whose DOM representation is
-  // out of date (or nonexistent).
+  
+  
   function countDirtyView(cm) {
     var view = cm.display.view, dirty = 0;
     for (var i = 0; i < view.length; i++) {
@@ -3139,7 +3143,7 @@
     return result
   }
 
-  // Draws a cursor for the given range
+  
   function drawSelectionCursor(cm, head, output) {
     var pos = cursorCoords(cm, head, "div", null, null, !cm.options.singleCursorHeightPerLine);
 
@@ -3149,7 +3153,7 @@
     cursor.style.height = Math.max(0, pos.bottom - pos.top) * cm.options.cursorHeight + "px";
 
     if (pos.other) {
-      // Secondary cursor, shown when on a 'jump' in bi-directional text
+      
       var otherCursor = output.appendChild(elt("div", "\u00a0", "CodeMirror-cursor CodeMirror-secondarycursor"));
       otherCursor.style.display = "";
       otherCursor.style.left = pos.other.left + "px";
@@ -3160,7 +3164,7 @@
 
   function cmpCoords(a, b) { return a.top - b.top || a.left - b.left }
 
-  // Draws the given range as a highlighted selection
+  
   function drawSelectionRange(cm, range$$1, output) {
     var display = cm.display, doc = cm.doc;
     var fragment = document.createDocumentFragment();
@@ -3198,13 +3202,13 @@
 
         var openStart = fromArg == null && from == 0, openEnd = toArg == null && to == lineLen;
         var first = i == 0, last = !order || i == order.length - 1;
-        if (toPos.top - fromPos.top <= 3) { // Single line
+        if (toPos.top - fromPos.top <= 3) { 
           var openLeft = (docLTR ? openStart : openEnd) && first;
           var openRight = (docLTR ? openEnd : openStart) && last;
           var left = openLeft ? leftSide : (ltr ? fromPos : toPos).left;
           var right = openRight ? rightSide : (ltr ? toPos : fromPos).right;
           add(left, fromPos.top, right - left, fromPos.bottom);
-        } else { // Multiple lines
+        } else { 
           var topLeft, topRight, botLeft, botRight;
           if (ltr) {
             topLeft = docLTR && openStart && first ? leftSide : fromPos.left;
@@ -3253,7 +3257,7 @@
     output.appendChild(fragment);
   }
 
-  // Cursor-blinking
+  
   function restartBlink(cm) {
     if (!cm.state.focused) { return }
     var display = cm.display;
@@ -3287,12 +3291,12 @@
       signal(cm, "focus", cm, e);
       cm.state.focused = true;
       addClass(cm.display.wrapper, "CodeMirror-focused");
-      // This test prevents this from firing when a context
-      // menu is closed (since the input reset would kill the
-      // select-all detection hack)
+      
+      
+      
       if (!cm.curOp && cm.display.selForContextMenu != cm.doc.sel) {
         cm.display.input.reset();
-        if (webkit) { setTimeout(function () { return cm.display.input.reset(true); }, 20); } // Issue #1730
+        if (webkit) { setTimeout(function () { return cm.display.input.reset(true); }, 20); } 
       }
       cm.display.input.receivedFocus();
     }
@@ -3310,8 +3314,8 @@
     setTimeout(function () { if (!cm.state.focused) { cm.display.shift = false; } }, 150);
   }
 
-  // Read the actual heights of the rendered lines, and update their
-  // stored heights to match.
+  
+  
   function updateHeightsInViewport(cm) {
     var display = cm.display;
     var prevBottom = display.lineDiv.offsetTop;
@@ -3326,8 +3330,8 @@
       } else {
         var box = cur.node.getBoundingClientRect();
         height = box.bottom - box.top;
-        // Check that lines don't extend past the right of the current
-        // editor width
+        
+        
         if (!wrapping && cur.text.firstChild)
           { width = cur.text.firstChild.getBoundingClientRect().right - box.left - 1; }
       }
@@ -3349,8 +3353,8 @@
     }
   }
 
-  // Read and store the height of line widgets associated with the
-  // given line.
+  
+  
   function updateWidgetHeight(line) {
     if (line.widgets) { for (var i = 0; i < line.widgets.length; ++i) {
       var w = line.widgets[i], parent = w.node.parentNode;
@@ -3358,17 +3362,17 @@
     } }
   }
 
-  // Compute the lines that are visible in a given viewport (defaults
-  // the the current scroll position). viewport may contain top,
-  // height, and ensure (see op.scrollToPos) properties.
+  
+  
+  
   function visibleLines(display, doc, viewport) {
     var top = viewport && viewport.top != null ? Math.max(0, viewport.top) : display.scroller.scrollTop;
     top = Math.floor(top - paddingTop(display));
     var bottom = viewport && viewport.bottom != null ? viewport.bottom : top + display.wrapper.clientHeight;
 
     var from = lineAtHeight(doc, top), to = lineAtHeight(doc, bottom);
-    // Ensure is a {from: {line, ch}, to: {line, ch}} object, and
-    // forces those lines into the viewport (if possible).
+    
+    
     if (viewport && viewport.ensure) {
       var ensureFrom = viewport.ensure.from.line, ensureTo = viewport.ensure.to.line;
       if (ensureFrom < from) {
@@ -3382,10 +3386,10 @@
     return {from: from, to: Math.max(to, from + 1)}
   }
 
-  // SCROLLING THINGS INTO VIEW
+  
 
-  // If an editor sits on the top or bottom of the window, partially
-  // scrolled out of view, this ensures that the cursor is visible.
+  
+  
   function maybeScrollWindow(cm, rect) {
     if (signalDOMEvent(cm, "scrollCursorIntoView")) { return }
 
@@ -3400,16 +3404,16 @@
     }
   }
 
-  // Scroll a given position into view (immediately), verifying that
-  // it actually became visible (as line heights are accurately
-  // measured, the position of something may 'drift' during drawing).
+  
+  
+  
   function scrollPosIntoView(cm, pos, end, margin) {
     if (margin == null) { margin = 0; }
     var rect;
     if (!cm.options.lineWrapping && pos == end) {
-      // Set pos and end to the cursor positions around the character pos sticks to
-      // If pos.sticky == "before", that is around pos.ch - 1, otherwise around pos.ch
-      // If pos == Pos(_, 0, "before"), pos and end are unchanged
+      
+      
+      
       pos = pos.ch ? Pos(pos.line, pos.sticky == "before" ? pos.ch - 1 : pos.ch, "after") : pos;
       end = pos.sticky == "before" ? Pos(pos.line, pos.ch + 1, "before") : pos;
     }
@@ -3436,17 +3440,17 @@
     return rect
   }
 
-  // Scroll a given set of coordinates into view (immediately).
+  
   function scrollIntoView(cm, rect) {
     var scrollPos = calculateScrollPos(cm, rect);
     if (scrollPos.scrollTop != null) { updateScrollTop(cm, scrollPos.scrollTop); }
     if (scrollPos.scrollLeft != null) { setScrollLeft(cm, scrollPos.scrollLeft); }
   }
 
-  // Calculate a new scroll position needed to scroll the given
-  // rectangle into view. Returns an object with scrollTop and
-  // scrollLeft properties. When these are undefined, the
-  // vertical/horizontal position does not need to be adjusted.
+  
+  
+  
+  
   function calculateScrollPos(cm, rect) {
     var display = cm.display, snapMargin = textHeight(cm.display);
     if (rect.top < 0) { rect.top = 0; }
@@ -3475,16 +3479,16 @@
     return result
   }
 
-  // Store a relative adjustment to the scroll position in the current
-  // operation (to be applied when the operation finishes).
+  
+  
   function addToScrollTop(cm, top) {
     if (top == null) { return }
     resolveScrollToPos(cm);
     cm.curOp.scrollTop = (cm.curOp.scrollTop == null ? cm.doc.scrollTop : cm.curOp.scrollTop) + top;
   }
 
-  // Make sure that at the end of the operation the current cursor is
-  // shown.
+  
+  
   function ensureCursorVisible(cm) {
     resolveScrollToPos(cm);
     var cur = cm.getCursor();
@@ -3502,10 +3506,10 @@
     cm.curOp.scrollToPos = range$$1;
   }
 
-  // When an operation has its scrollToPos property set, and another
-  // scroll action is applied before the end of the operation, this
-  // 'simulates' scrolling that position into view in a cheap way, so
-  // that the effect of intermediate scroll commands is not ignored.
+  
+  
+  
+  
   function resolveScrollToPos(cm) {
     var range$$1 = cm.curOp.scrollToPos;
     if (range$$1) {
@@ -3525,8 +3529,8 @@
     scrollToCoords(cm, sPos.scrollLeft, sPos.scrollTop);
   }
 
-  // Sync the scrollable area and scrollbars, ensure the viewport
-  // covers the visible area.
+  
+  
   function updateScrollTop(cm, val) {
     if (Math.abs(cm.doc.scrollTop - val) < 2) { return }
     if (!gecko) { updateDisplaySimple(cm, {top: val}); }
@@ -3543,8 +3547,8 @@
     if (cm.display.scroller.scrollTop != val) { cm.display.scroller.scrollTop = val; }
   }
 
-  // Sync scroller and scrollbar, ensure the gutter elements are
-  // aligned.
+  
+  
   function setScrollLeft(cm, val, isScroller, forceScroll) {
     val = Math.min(val, cm.display.scroller.scrollWidth - cm.display.scroller.clientWidth);
     if ((isScroller ? val == cm.doc.scrollLeft : Math.abs(cm.doc.scrollLeft - val) < 2) && !forceScroll) { return }
@@ -3554,10 +3558,10 @@
     cm.display.scrollbars.setScrollLeft(val);
   }
 
-  // SCROLLBARS
+  
 
-  // Prepare DOM reads needed to update the scrollbars. Done in one
-  // shot to minimize update/measure roundtrips.
+  
+  
   function measureForScrollbars(cm) {
     var d = cm.display, gutterW = d.gutters.offsetWidth;
     var docH = Math.round(cm.doc.height + paddingVert(cm.display));
@@ -3589,7 +3593,7 @@
     });
 
     this.checkedZeroWidth = false;
-    // Need to set a minimum width to see the scrollbar on IE7 (but must not set it on IE8).
+    
     if (ie && ie_version < 8) { this.horiz.style.minHeight = this.vert.style.minWidth = "18px"; }
   };
 
@@ -3602,7 +3606,7 @@
       this.vert.style.display = "block";
       this.vert.style.bottom = needsH ? sWidth + "px" : "0";
       var totalHeight = measure.viewHeight - (needsH ? sWidth : 0);
-      // A bug in IE8 can cause this value to be negative, so guard it.
+      
       this.vert.firstChild.style.height =
         Math.max(0, measure.scrollHeight - measure.clientHeight + totalHeight) + "px";
     } else {
@@ -3651,12 +3655,12 @@
   NativeScrollbars.prototype.enableZeroWidthBar = function (bar, delay, type) {
     bar.style.pointerEvents = "auto";
     function maybeDisable() {
-      // To find out whether the scrollbar is still visible, we
-      // check whether the element under the pixel in the bottom
-      // right corner of the scrollbar box is the scrollbar box
-      // itself (when the bar is still visible) or its filler child
-      // (when the bar is hidden). If it is still visible, we keep
-      // it enabled, if it's hidden, we disable pointer events.
+      
+      
+      
+      
+      
+      
       var box = bar.getBoundingClientRect();
       var elt$$1 = type == "vert" ? document.elementFromPoint(box.right - 1, (box.top + box.bottom) / 2)
           : document.elementFromPoint((box.right + box.left) / 2, box.bottom - 1);
@@ -3691,8 +3695,8 @@
     }
   }
 
-  // Re-synchronize the fake scrollbars with the actual size of the
-  // content.
+  
+  
   function updateScrollbarsInner(cm, measure) {
     var d = cm.display;
     var sizes = d.scrollbars.update(measure);
@@ -3724,7 +3728,7 @@
 
     cm.display.scrollbars = new scrollbarModel[cm.options.scrollbarStyle](function (node) {
       cm.display.wrapper.insertBefore(node, cm.display.scrollbarFiller);
-      // Prevent clicks in the scrollbars from killing focus
+      
       on(node, "mousedown", function () {
         if (cm.state.focused) { setTimeout(function () { return cm.display.input.focus(); }, 0); }
       });
@@ -3737,36 +3741,36 @@
       { addClass(cm.display.wrapper, cm.display.scrollbars.addClass); }
   }
 
-  // Operations are used to wrap a series of changes to the editor
-  // state in such a way that each change won't have to update the
-  // cursor and display (which would be awkward, slow, and
-  // error-prone). Instead, display updates are batched and then all
-  // combined and executed at once.
+  
+  
+  
+  
+  
 
   var nextOpId = 0;
-  // Start a new operation.
+  
   function startOperation(cm) {
     cm.curOp = {
       cm: cm,
-      viewChanged: false,      // Flag that indicates that lines might need to be redrawn
-      startHeight: cm.doc.height, // Used to detect need to update scrollbar
-      forceUpdate: false,      // Used to force a redraw
-      updateInput: 0,       // Whether to reset the input textarea
-      typing: false,           // Whether this reset should be careful to leave existing text (for compositing)
-      changeObjs: null,        // Accumulated changes, for firing change events
-      cursorActivityHandlers: null, // Set of handlers to fire cursorActivity on
-      cursorActivityCalled: 0, // Tracks which cursorActivity handlers have been called already
-      selectionChanged: false, // Whether the selection needs to be redrawn
-      updateMaxLine: false,    // Set when the widest line needs to be determined anew
-      scrollLeft: null, scrollTop: null, // Intermediate scroll position, not pushed to DOM yet
-      scrollToPos: null,       // Used to scroll to a specific position
+      viewChanged: false,      
+      startHeight: cm.doc.height, 
+      forceUpdate: false,      
+      updateInput: 0,       
+      typing: false,           
+      changeObjs: null,        
+      cursorActivityHandlers: null, 
+      cursorActivityCalled: 0, 
+      selectionChanged: false, 
+      updateMaxLine: false,    
+      scrollLeft: null, scrollTop: null, 
+      scrollToPos: null,       
       focus: false,
-      id: ++nextOpId           // Unique ID
+      id: ++nextOpId           
     };
     pushOperation(cm.curOp);
   }
 
-  // Finish an operation, updating the display and signalling delayed events
+  
   function endOperation(cm) {
     var op = cm.curOp;
     if (op) { finishOperation(op, function (group) {
@@ -3776,19 +3780,19 @@
     }); }
   }
 
-  // The DOM updates done when an operation finishes are batched so
-  // that the minimum number of relayouts are required.
+  
+  
   function endOperations(group) {
     var ops = group.ops;
-    for (var i = 0; i < ops.length; i++) // Read DOM
+    for (var i = 0; i < ops.length; i++) 
       { endOperation_R1(ops[i]); }
-    for (var i$1 = 0; i$1 < ops.length; i$1++) // Write DOM (maybe)
+    for (var i$1 = 0; i$1 < ops.length; i$1++) 
       { endOperation_W1(ops[i$1]); }
-    for (var i$2 = 0; i$2 < ops.length; i$2++) // Read DOM
+    for (var i$2 = 0; i$2 < ops.length; i$2++) 
       { endOperation_R2(ops[i$2]); }
-    for (var i$3 = 0; i$3 < ops.length; i$3++) // Write DOM (maybe)
+    for (var i$3 = 0; i$3 < ops.length; i$3++) 
       { endOperation_W2(ops[i$3]); }
-    for (var i$4 = 0; i$4 < ops.length; i$4++) // Read DOM
+    for (var i$4 = 0; i$4 < ops.length; i$4++) 
       { endOperation_finish(ops[i$4]); }
   }
 
@@ -3815,9 +3819,9 @@
 
     op.barMeasure = measureForScrollbars(cm);
 
-    // If the max line changed since it was last measured, measure it,
-    // and ensure the document's width matches it.
-    // updateDisplay_W2 will use these properties to do the actual resizing
+    
+    
+    
     if (display.maxLineChanged && !cm.options.lineWrapping) {
       op.adjustWidthTo = measureChar(cm, display.maxLine, display.maxLine.text.length).left + 3;
       cm.display.sizerWidth = op.adjustWidthTo;
@@ -3860,23 +3864,23 @@
 
     if (op.updatedDisplay) { postUpdateDisplay(cm, op.update); }
 
-    // Abort mouse wheel delta measurement, when scrolling explicitly
+    
     if (display.wheelStartX != null && (op.scrollTop != null || op.scrollLeft != null || op.scrollToPos))
       { display.wheelStartX = display.wheelStartY = null; }
 
-    // Propagate the scroll position to the actual DOM scroller
+    
     if (op.scrollTop != null) { setScrollTop(cm, op.scrollTop, op.forceScroll); }
 
     if (op.scrollLeft != null) { setScrollLeft(cm, op.scrollLeft, true, true); }
-    // If we need to scroll a specific position into view, do so.
+    
     if (op.scrollToPos) {
       var rect = scrollPosIntoView(cm, clipPos(doc, op.scrollToPos.from),
                                    clipPos(doc, op.scrollToPos.to), op.scrollToPos.margin);
       maybeScrollWindow(cm, rect);
     }
 
-    // Fire events for markers that are hidden/unidden by editing or
-    // undoing
+    
+    
     var hidden = op.maybeHiddenMarkers, unhidden = op.maybeUnhiddenMarkers;
     if (hidden) { for (var i = 0; i < hidden.length; ++i)
       { if (!hidden[i].lines.length) { signal(hidden[i], "hide"); } } }
@@ -3886,21 +3890,21 @@
     if (display.wrapper.offsetHeight)
       { doc.scrollTop = cm.display.scroller.scrollTop; }
 
-    // Fire change events, and delayed event handlers
+    
     if (op.changeObjs)
       { signal(cm, "changes", cm, op.changeObjs); }
     if (op.update)
       { op.update.finish(); }
   }
 
-  // Run the given function in an operation
+  
   function runInOp(cm, f) {
     if (cm.curOp) { return f() }
     startOperation(cm);
     try { return f() }
     finally { endOperation(cm); }
   }
-  // Wraps a function in an operation. Returns the wrapped function.
+  
   function operation(cm, f) {
     return function() {
       if (cm.curOp) { return f.apply(cm, arguments) }
@@ -3909,8 +3913,8 @@
       finally { endOperation(cm); }
     }
   }
-  // Used to add methods to editor and doc instances, wrapping them in
-  // operations.
+  
+  
   function methodOp(f) {
     return function() {
       if (this.curOp) { return f.apply(this, arguments) }
@@ -3929,7 +3933,7 @@
     }
   }
 
-  // HIGHLIGHT WORKER
+  
 
   function startWorker(cm, time) {
     if (cm.doc.highlightFrontier < cm.display.viewTo)
@@ -3944,7 +3948,7 @@
     var changedLines = [];
 
     doc.iter(context.line, Math.min(doc.first + doc.size, cm.display.viewTo + 500), function (line) {
-      if (context.line >= cm.display.viewFrom) { // Visible
+      if (context.line >= cm.display.viewFrom) { 
         var oldStyles = line.styles;
         var resetState = line.text.length > cm.options.maxHighlightLength ? copyState(doc.mode, context.state) : null;
         var highlighted = highlightLine(cm, line, context, true);
@@ -3978,13 +3982,13 @@
     }); }
   }
 
-  // DISPLAY DRAWING
+  
 
   var DisplayUpdate = function(cm, viewport, force) {
     var display = cm.display;
 
     this.viewport = viewport;
-    // Store some values that we'll need later (but don't want to force a relayout for)
+    
     this.visible = visibleLines(display, cm.doc, viewport);
     this.editorIsHidden = !display.wrapper.offsetWidth;
     this.wrapperHeight = display.wrapper.clientHeight;
@@ -4047,9 +4051,9 @@
     }
   }
 
-  // Does the actual updating of the line display. Bails out
-  // (returning false) when there is nothing to be done and forced is
-  // false.
+  
+  
+  
   function updateDisplayIfNeeded(cm, update) {
     var display = cm.display, doc = cm.doc;
 
@@ -4058,7 +4062,7 @@
       return false
     }
 
-    // Bail out if the visible area is already rendered and nothing changed.
+    
     if (!update.force &&
         update.visible.from >= display.viewFrom && update.visible.to <= display.viewTo &&
         (display.updateLineNumbers == null || display.updateLineNumbers >= display.viewTo) &&
@@ -4070,7 +4074,7 @@
       update.dims = getDimensions(cm);
     }
 
-    // Compute a suitable new viewport (from & to)
+    
     var end = doc.first + doc.size;
     var from = Math.max(update.visible.from - cm.options.viewportMargin, doc.first);
     var to = Math.min(end, update.visible.to + cm.options.viewportMargin);
@@ -4086,7 +4090,7 @@
     adjustView(cm, from, to);
 
     display.viewOffset = heightAtLine(getLine(cm.doc, display.viewFrom));
-    // Position the mover div to align with the current scroll position
+    
     cm.display.mover.style.top = display.viewOffset + "px";
 
     var toUpdate = countDirtyView(cm);
@@ -4094,19 +4098,19 @@
         (display.updateLineNumbers == null || display.updateLineNumbers >= display.viewTo))
       { return false }
 
-    // For big changes, we hide the enclosing element during the
-    // update, since that speeds up the operations on most browsers.
+    
+    
     var selSnapshot = selectionSnapshot(cm);
     if (toUpdate > 4) { display.lineDiv.style.display = "none"; }
     patchDisplay(cm, display.updateLineNumbers, update.dims);
     if (toUpdate > 4) { display.lineDiv.style.display = ""; }
     display.renderedView = display.view;
-    // There might have been a widget with a focused element that got
-    // hidden or updated, if so re-focus it.
+    
+    
     restoreSelection(selSnapshot);
 
-    // Prevent selection and cursors from interfering with the scroll
-    // width and height.
+    
+    
     removeChildren(display.cursorDiv);
     removeChildren(display.selectionDiv);
     display.gutters.style.height = display.sizer.style.minHeight = 0;
@@ -4127,11 +4131,11 @@
 
     for (var first = true;; first = false) {
       if (!first || !cm.options.lineWrapping || update.oldDisplayWidth == displayWidth(cm)) {
-        // Clip forced viewport to actual scrollable area.
+        
         if (viewport && viewport.top != null)
           { viewport = {top: Math.min(cm.doc.height + paddingVert(cm.display) - displayHeight(cm), viewport.top)}; }
-        // Updated line heights might result in the drawn area not
-        // actually covering the viewport. Keep looping until it does.
+        
+        
         update.visible = visibleLines(cm.display, cm.doc, viewport);
         if (update.visible.from >= cm.display.viewFrom && update.visible.to <= cm.display.viewTo)
           { break }
@@ -4165,17 +4169,17 @@
     }
   }
 
-  // Sync the actual display DOM structure with display.view, removing
-  // nodes for lines that are no longer in view, and creating the ones
-  // that are not there yet, and updating the ones that are out of
-  // date.
+  
+  
+  
+  
   function patchDisplay(cm, updateNumbersFrom, dims) {
     var display = cm.display, lineNumbers = cm.options.lineNumbers;
     var container = display.lineDiv, cur = container.firstChild;
 
     function rm(node) {
       var next = node.nextSibling;
-      // Works around a throw-scroll bug in OS X Webkit
+      
       if (webkit && mac && cm.display.currentWheelTarget == node)
         { node.style.display = "none"; }
       else
@@ -4184,14 +4188,14 @@
     }
 
     var view = display.view, lineN = display.viewFrom;
-    // Loop over the elements in the view, syncing cur (the DOM nodes
-    // in display.lineDiv) with the view as we go.
+    
+    
     for (var i = 0; i < view.length; i++) {
       var lineView = view[i];
-      if (lineView.hidden) ; else if (!lineView.node || lineView.node.parentNode != container) { // Not drawn yet
+      if (lineView.hidden) ; else if (!lineView.node || lineView.node.parentNode != container) { 
         var node = buildLineElement(cm, lineView, lineN, dims);
         container.insertBefore(node, cur);
-      } else { // Already drawn
+      } else { 
         while (cur != lineView.node) { cur = rm(cur); }
         var updateNumber = lineNumbers && updateNumbersFrom != null &&
           updateNumbersFrom <= lineN && lineView.lineNumber;
@@ -4221,8 +4225,8 @@
     cm.display.gutters.style.height = (measure.docHeight + cm.display.barHeight + scrollGap(cm)) + "px";
   }
 
-  // Re-align line numbers and gutter marks to compensate for
-  // horizontal scrolling.
+  
+  
   function alignHorizontally(cm) {
     var display = cm.display, view = display.view;
     if (!display.alignWidgets && (!display.gutters.firstChild || !cm.options.fixedGutter)) { return }
@@ -4243,9 +4247,9 @@
       { display.gutters.style.left = (comp + gutterW) + "px"; }
   }
 
-  // Used to ensure that the line number gutter is still the right
-  // size for the current document size. Returns true when an update
-  // is needed.
+  
+  
+  
   function maybeUpdateLineNumberWidth(cm) {
     if (!cm.options.lineNumbers) { return false }
     var doc = cm.doc, last = lineNumberFor(cm.options, doc.first + doc.size - 1), display = cm.display;
@@ -4279,8 +4283,8 @@
     return result
   }
 
-  // Rebuild the gutter elements, ensure the margin to the left of the
-  // code matches their width.
+  
+  
   function renderGutters(display) {
     var gutters = display.gutters, specs = display.gutterSpecs;
     removeChildren(gutters);
@@ -4306,53 +4310,53 @@
     alignHorizontally(cm);
   }
 
-  // The display handles the DOM integration, both for input reading
-  // and content drawing. It holds references to DOM nodes and
-  // display-related state.
+  
+  
+  
 
   function Display(place, doc, input, options) {
     var d = this;
     this.input = input;
 
-    // Covers bottom-right square when both scrollbars are present.
+    
     d.scrollbarFiller = elt("div", null, "CodeMirror-scrollbar-filler");
     d.scrollbarFiller.setAttribute("cm-not-content", "true");
-    // Covers bottom of gutter when coverGutterNextToScrollbar is on
-    // and h scrollbar is present.
+    
+    
     d.gutterFiller = elt("div", null, "CodeMirror-gutter-filler");
     d.gutterFiller.setAttribute("cm-not-content", "true");
-    // Will contain the actual code, positioned to cover the viewport.
+    
     d.lineDiv = eltP("div", null, "CodeMirror-code");
-    // Elements are added to these to represent selection and cursors.
+    
     d.selectionDiv = elt("div", null, null, "position: relative; z-index: 1");
     d.cursorDiv = elt("div", null, "CodeMirror-cursors");
-    // A visibility: hidden element used to find the size of things.
+    
     d.measure = elt("div", null, "CodeMirror-measure");
-    // When lines outside of the viewport are measured, they are drawn in this.
+    
     d.lineMeasure = elt("div", null, "CodeMirror-measure");
-    // Wraps everything that needs to exist inside the vertically-padded coordinate system
+    
     d.lineSpace = eltP("div", [d.measure, d.lineMeasure, d.selectionDiv, d.cursorDiv, d.lineDiv],
                       null, "position: relative; outline: none");
     var lines = eltP("div", [d.lineSpace], "CodeMirror-lines");
-    // Moved around its parent to cover visible view.
+    
     d.mover = elt("div", [lines], null, "position: relative");
-    // Set to the height of the document, allowing scrolling.
+    
     d.sizer = elt("div", [d.mover], "CodeMirror-sizer");
     d.sizerWidth = null;
-    // Behavior of elts with overflow: auto and padding is
-    // inconsistent across browsers. This is used to ensure the
-    // scrollable area is big enough.
+    
+    
+    
     d.heightForcer = elt("div", null, null, "position: absolute; height: " + scrollerGap + "px; width: 1px;");
-    // Will contain the gutters, if any.
+    
     d.gutters = elt("div", null, "CodeMirror-gutters");
     d.lineGutter = null;
-    // Actual scrollable element.
+    
     d.scroller = elt("div", [d.sizer, d.heightForcer, d.gutters], "CodeMirror-scroll");
     d.scroller.setAttribute("tabIndex", "-1");
-    // The element in which the editor lives.
+    
     d.wrapper = elt("div", [d.scrollbarFiller, d.gutterFiller, d.scroller], "CodeMirror");
 
-    // Work around IE7 z-index bug (not perfect, hence IE7 not really being supported)
+    
     if (ie && ie_version < 8) { d.gutters.style.zIndex = -1; d.scroller.style.paddingRight = 0; }
     if (!webkit && !(gecko && mobile)) { d.scroller.draggable = true; }
 
@@ -4361,16 +4365,16 @@
       else { place(d.wrapper); }
     }
 
-    // Current rendered range (may be bigger than the view window).
+    
     d.viewFrom = d.viewTo = doc.first;
     d.reportedViewFrom = d.reportedViewTo = doc.first;
-    // Information about the rendered lines.
+    
     d.view = [];
     d.renderedView = null;
-    // Holds info about a single rendered line when it was rendered
-    // for measurement, while not in view.
+    
+    
     d.externalMeasured = null;
-    // Empty space (in pixels) above the view
+    
     d.viewOffset = 0;
     d.lastWrapHeight = d.lastWrapWidth = 0;
     d.updateLineNumbers = null;
@@ -4378,30 +4382,30 @@
     d.nativeBarWidth = d.barHeight = d.barWidth = 0;
     d.scrollbarsClipped = false;
 
-    // Used to only resize the line number gutter when necessary (when
-    // the amount of lines crosses a boundary that makes its width change)
+    
+    
     d.lineNumWidth = d.lineNumInnerWidth = d.lineNumChars = null;
-    // Set to true when a non-horizontal-scrolling line widget is
-    // added. As an optimization, line widget aligning is skipped when
-    // this is false.
+    
+    
+    
     d.alignWidgets = false;
 
     d.cachedCharWidth = d.cachedTextHeight = d.cachedPaddingH = null;
 
-    // Tracks the maximum line length so that the horizontal scrollbar
-    // can be kept static when scrolling.
+    
+    
     d.maxLine = null;
     d.maxLineLength = 0;
     d.maxLineChanged = false;
 
-    // Used for measuring wheel scrolling granularity
+    
     d.wheelDX = d.wheelDY = d.wheelStartX = d.wheelStartY = null;
 
-    // True when shift is held down.
+    
     d.shift = false;
 
-    // Used to track whether anything happened since the context menu
-    // was opened.
+    
+    
     d.selForContextMenu = null;
 
     d.activeTouch = null;
@@ -4412,22 +4416,22 @@
     input.init(d);
   }
 
-  // Since the delta values reported on mouse wheel events are
-  // unstandardized between browsers and even browser versions, and
-  // generally horribly unpredictable, this code starts by measuring
-  // the scroll effect that the first few mouse wheel events have,
-  // and, from that, detects the way it can convert deltas to pixel
-  // offsets afterwards.
-  //
-  // The reason we want to know the amount a wheel event will scroll
-  // is that it gives us a chance to update the display before the
-  // actual scrolling happens, reducing flickering.
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   var wheelSamples = 0, wheelPixelsPerUnit = null;
-  // Fill in a browser-detected starting value on browsers where we
-  // know one. These don't have to be accurate -- the result of them
-  // being wrong would just be a slight flicker on the first wheel
-  // scroll (if it is large enough).
+  
+  
+  
+  
   if (ie) { wheelPixelsPerUnit = -.53; }
   else if (gecko) { wheelPixelsPerUnit = 15; }
   else if (chrome) { wheelPixelsPerUnit = -.7; }
@@ -4451,15 +4455,15 @@
     var delta = wheelEventDelta(e), dx = delta.x, dy = delta.y;
 
     var display = cm.display, scroll = display.scroller;
-    // Quit if there's nothing to scroll here
+    
     var canScrollX = scroll.scrollWidth > scroll.clientWidth;
     var canScrollY = scroll.scrollHeight > scroll.clientHeight;
     if (!(dx && canScrollX || dy && canScrollY)) { return }
 
-    // Webkit browsers on OS X abort momentum scrolls when the target
-    // of the scroll event is removed from the scrollable element.
-    // This hack (see related code in patchDisplay) makes sure the
-    // element is kept around.
+    
+    
+    
+    
     if (dy && mac && webkit) {
       outer: for (var cur = e.target, view = display.view; cur != scroll; cur = cur.parentNode) {
         for (var i = 0; i < view.length; i++) {
@@ -4471,28 +4475,28 @@
       }
     }
 
-    // On some browsers, horizontal scrolling will cause redraws to
-    // happen before the gutter has been realigned, causing it to
-    // wriggle around in a most unseemly way. When we have an
-    // estimated pixels/delta value, we just handle horizontal
-    // scrolling entirely here. It'll be slightly off from native, but
-    // better than glitching out.
+    
+    
+    
+    
+    
+    
     if (dx && !gecko && !presto && wheelPixelsPerUnit != null) {
       if (dy && canScrollY)
         { updateScrollTop(cm, Math.max(0, scroll.scrollTop + dy * wheelPixelsPerUnit)); }
       setScrollLeft(cm, Math.max(0, scroll.scrollLeft + dx * wheelPixelsPerUnit));
-      // Only prevent default scrolling if vertical scrolling is
-      // actually possible. Otherwise, it causes vertical scroll
-      // jitter on OSX trackpads when deltaX is small and deltaY
-      // is large (issue #3579)
+      
+      
+      
+      
       if (!dy || (dy && canScrollY))
         { e_preventDefault(e); }
-      display.wheelStartX = null; // Abort measurement, if in progress
+      display.wheelStartX = null; 
       return
     }
 
-    // 'Project' the visible viewport to cover the area that is being
-    // scrolled into view (if we know enough to estimate it).
+    
+    
     if (dy && wheelPixelsPerUnit != null) {
       var pixels = dy * wheelPixelsPerUnit;
       var top = cm.doc.scrollTop, bot = top + display.wrapper.clientHeight;
@@ -4522,11 +4526,11 @@
     }
   }
 
-  // Selection objects are immutable. A new one is created every time
-  // the selection changes. A selection is one or more non-overlapping
-  // (and non-touching) ranges, sorted, and an integer that indicates
-  // which one is the primary selection (the one that's scrolled into
-  // view, that getCursor returns, etc).
+  
+  
+  
+  
+  
   var Selection = function(ranges, primIndex) {
     this.ranges = ranges;
     this.primIndex = primIndex;
@@ -4583,9 +4587,9 @@
   Range.prototype.to = function () { return maxPos(this.anchor, this.head) };
   Range.prototype.empty = function () { return this.head.line == this.anchor.line && this.head.ch == this.anchor.ch };
 
-  // Take an unsorted, potentially overlapping set of ranges, and
-  // build a selection out of it. 'Consumes' ranges array (modifying
-  // it).
+  
+  
+  
   function normalizeSelection(cm, ranges, primIndex) {
     var mayTouch = cm && cm.options.selectionsMayTouch;
     var prim = ranges[primIndex];
@@ -4608,16 +4612,16 @@
     return new Selection([new Range(anchor, head || anchor)], 0)
   }
 
-  // Compute the position of the end of a change (its 'to' property
-  // refers to the pre-change end).
+  
+  
   function changeEnd(change) {
     if (!change.text) { return change.to }
     return Pos(change.from.line + change.text.length - 1,
                lst(change.text).length + (change.text.length == 1 ? change.from.ch : 0))
   }
 
-  // Adjust a position to refer to the post-change position of the
-  // same text, or the end of the change if the change covers it.
+  
+  
   function adjustForChange(pos, change) {
     if (cmp(pos, change.from) < 0) { return pos }
     if (cmp(pos, change.to) <= 0) { return changeEnd(change) }
@@ -4644,8 +4648,8 @@
       { return Pos(nw.line + (pos.line - old.line), pos.ch) }
   }
 
-  // Used by replaceSelections to allow moving the selection to the
-  // start or around the replaced test. Hint may be "start" or "around".
+  
+  
   function computeReplacedSel(doc, changes, hint) {
     var out = [];
     var oldPrev = Pos(doc.first, 0), newPrev = oldPrev;
@@ -4665,7 +4669,7 @@
     return new Selection(out, doc.sel.primIndex)
   }
 
-  // Used to get the editor into a consistent state again when options change.
+  
 
   function loadMode(cm) {
     cm.doc.mode = getMode(cm.options, cm.doc.modeOption);
@@ -4683,17 +4687,17 @@
     if (cm.curOp) { regChange(cm); }
   }
 
-  // DOCUMENT DATA STRUCTURE
+  
 
-  // By default, updates that start and end at the beginning of a line
-  // are treated specially, in order to make the association of line
-  // widgets and marker elements with the text behave more intuitive.
+  
+  
+  
   function isWholeLineUpdate(doc, change) {
     return change.from.ch == 0 && change.to.ch == 0 && lst(change.text) == "" &&
       (!doc.cm || doc.cm.options.wholeLineUpdateBefore)
   }
 
-  // Perform a change on the document data structure.
+  
   function updateDoc(doc, change, markedSpans, estimateHeight$$1) {
     function spansFor(n) {return markedSpans ? markedSpans[n] : null}
     function update(line, text, spans) {
@@ -4711,13 +4715,13 @@
     var firstLine = getLine(doc, from.line), lastLine = getLine(doc, to.line);
     var lastText = lst(text), lastSpans = spansFor(text.length - 1), nlines = to.line - from.line;
 
-    // Adjust the line structure
+    
     if (change.full) {
       doc.insert(0, linesFor(0, text.length));
       doc.remove(text.length, doc.size - text.length);
     } else if (isWholeLineUpdate(doc, change)) {
-      // This is a whole-line replace. Treated specially to make
-      // sure line objects move the way they are supposed to.
+      
+      
       var added = linesFor(0, text.length - 1);
       update(lastLine, lastLine.text, lastSpans);
       if (nlines) { doc.remove(from.line, nlines); }
@@ -4745,7 +4749,7 @@
     signalLater(doc, "change", doc, change);
   }
 
-  // Call f for all linked documents.
+  
   function linkedDocs(doc, f, sharedHistOnly) {
     function propagate(doc, skip, sharedHist) {
       if (doc.linked) { for (var i = 0; i < doc.linked.length; ++i) {
@@ -4760,7 +4764,7 @@
     propagate(doc, null, true);
   }
 
-  // Attach a document to an editor.
+  
   function attachDoc(cm, doc) {
     if (doc.cm) { throw new Error("This document is already in use.") }
     cm.doc = doc;
@@ -4785,22 +4789,22 @@
   }
 
   function History(startGen) {
-    // Arrays of change events and selections. Doing something adds an
-    // event to done and clears undo. Undoing moves events from done
-    // to undone, redoing moves them in the other direction.
+    
+    
+    
     this.done = []; this.undone = [];
     this.undoDepth = Infinity;
-    // Used to track when changes can be merged into a single undo
-    // event
+    
+    
     this.lastModTime = this.lastSelTime = 0;
     this.lastOp = this.lastSelOp = null;
     this.lastOrigin = this.lastSelOrigin = null;
-    // Used by the isClean() method
+    
     this.generation = this.maxGeneration = startGen || 1;
   }
 
-  // Create a history change event from an updateDoc-style change
-  // object.
+  
+  
   function historyChangeFromChange(doc, change) {
     var histChange = {from: copyPos(change.from), to: changeEnd(change), text: getBetween(doc, change.from, change.to)};
     attachLocalSpans(doc, histChange, change.from.line, change.to.line + 1);
@@ -4808,8 +4812,8 @@
     return histChange
   }
 
-  // Pop all selection events off the end of a history array. Stop at
-  // a change event.
+  
+  
   function clearSelectionEvents(array) {
     while (array.length) {
       var last = lst(array);
@@ -4818,8 +4822,8 @@
     }
   }
 
-  // Find the top change event in the history. Pop off selection
-  // events that are in the way.
+  
+  
   function lastChangeEvent(hist, force) {
     if (force) {
       clearSelectionEvents(hist.done);
@@ -4832,9 +4836,9 @@
     }
   }
 
-  // Register a change in the history. Merges changes that are within
-  // a single operation, or are close together with an origin that
-  // allows merging (starting with "+") into a single event.
+  
+  
+  
   function addChangeToHistory(doc, change, selAfter, opId) {
     var hist = doc.history;
     hist.undone.length = 0;
@@ -4846,18 +4850,18 @@
          ((change.origin.charAt(0) == "+" && hist.lastModTime > time - (doc.cm ? doc.cm.options.historyEventDelay : 500)) ||
           change.origin.charAt(0) == "*")) &&
         (cur = lastChangeEvent(hist, hist.lastOp == opId))) {
-      // Merge this change into the last event
+      
       last = lst(cur.changes);
       if (cmp(change.from, change.to) == 0 && cmp(change.from, last.to) == 0) {
-        // Optimized case for simple insertion -- don't want to add
-        // new changesets for every character typed
+        
+        
         last.to = changeEnd(change);
       } else {
-        // Add new sub-event
+        
         cur.changes.push(historyChangeFromChange(doc, change));
       }
     } else {
-      // Can not be merged, start a new event.
+      
       var before = lst(hist.done);
       if (!before || !before.ranges)
         { pushSelectionToHistory(doc.sel, hist.done); }
@@ -4887,17 +4891,17 @@
       new Date - doc.history.lastSelTime <= (doc.cm ? doc.cm.options.historyEventDelay : 500)
   }
 
-  // Called whenever the selection changes, sets the new selection as
-  // the pending selection in the history, and pushes the old pending
-  // selection into the 'done' array when it was significantly
-  // different (in number of selected ranges, emptiness, or time).
+  
+  
+  
+  
   function addSelectionToHistory(doc, sel, opId, options) {
     var hist = doc.history, origin = options && options.origin;
 
-    // A new event is started when the previous origin does not match
-    // the current, or the origins don't allow matching. Origins
-    // starting with * are always merged, those starting with + are
-    // merged when similar and close together in time.
+    
+    
+    
+    
     if (opId == hist.lastSelOp ||
         (origin && hist.lastSelOrigin == origin &&
          (hist.lastModTime == hist.lastSelTime && hist.lastOrigin == origin ||
@@ -4919,7 +4923,7 @@
       { dest.push(sel); }
   }
 
-  // Used to store marked span information in the history.
+  
   function attachLocalSpans(doc, change, from, to) {
     var existing = change["spans_" + doc.id], n = 0;
     doc.iter(Math.max(doc.first, from), Math.min(doc.first + doc.size, to), function (line) {
@@ -4929,8 +4933,8 @@
     });
   }
 
-  // When un/re-doing restores text containing marked spans, those
-  // that have been explicitly cleared should not be restored.
+  
+  
   function removeClearedSpans(spans) {
     if (!spans) { return null }
     var out;
@@ -4941,7 +4945,7 @@
     return !out ? spans : out.length ? out : null
   }
 
-  // Retrieve and filter the old marked spans stored in a change event.
+  
   function getOldSpans(doc, change) {
     var found = change["spans_" + doc.id];
     if (!found) { return null }
@@ -4951,10 +4955,10 @@
     return nw
   }
 
-  // Used for un/re-doing changes from the history. Combines the
-  // result of computing the existing spans with the set of spans that
-  // existed in the history (so that deleting around a span and then
-  // undoing brings back the span).
+  
+  
+  
+  
   function mergeOldSpans(doc, change) {
     var old = getOldSpans(doc, change);
     var stretched = stretchSpansOverChange(doc, change);
@@ -4977,8 +4981,8 @@
     return old
   }
 
-  // Used both to provide a JSON-safe object in .getHistory, and, when
-  // detaching a document, to split the history in two
+  
+  
   function copyHistoryArray(events, newGroup, instantiateSel) {
     var copy = [];
     for (var i = 0; i < events.length; ++i) {
@@ -5003,14 +5007,14 @@
     return copy
   }
 
-  // The 'scroll' parameter given to many of these indicated whether
-  // the new cursor position should be scrolled into view after
-  // modifying the selection.
+  
+  
+  
 
-  // If shift is held or the extend flag is set, extends a range to
-  // include a given position (and optionally a second position).
-  // Otherwise, simply returns the range between the given positions.
-  // Used for cursor motion and such.
+  
+  
+  
+  
   function extendRange(range, head, other, extend) {
     if (extend) {
       var anchor = range.anchor;
@@ -5029,14 +5033,14 @@
     }
   }
 
-  // Extend the primary selection range, discard the rest.
+  
   function extendSelection(doc, head, other, options, extend) {
     if (extend == null) { extend = doc.cm && (doc.cm.display.shift || doc.extend); }
     setSelection(doc, new Selection([extendRange(doc.sel.primary(), head, other, extend)], 0), options);
   }
 
-  // Extend all selections (pos is an array of selections with length
-  // equal the number of selections)
+  
+  
   function extendSelections(doc, heads, options) {
     var out = [];
     var extend = doc.cm && (doc.cm.display.shift || doc.extend);
@@ -5046,20 +5050,20 @@
     setSelection(doc, newSel, options);
   }
 
-  // Updates a single range in the selection.
+  
   function replaceOneSelection(doc, i, range, options) {
     var ranges = doc.sel.ranges.slice(0);
     ranges[i] = range;
     setSelection(doc, normalizeSelection(doc.cm, ranges, doc.sel.primIndex), options);
   }
 
-  // Reset the selection to a single range.
+  
   function setSimpleSelection(doc, anchor, head, options) {
     setSelection(doc, simpleSelection(anchor, head), options);
   }
 
-  // Give beforeSelectionChange handlers a change to influence a
-  // selection update.
+  
+  
   function filterSelectionChange(doc, sel, options) {
     var obj = {
       ranges: sel.ranges,
@@ -5089,7 +5093,7 @@
     }
   }
 
-  // Set a new selection.
+  
   function setSelection(doc, sel, options) {
     setSelectionNoUndo(doc, sel, options);
     addSelectionToHistory(doc, doc.sel, doc.cm ? doc.cm.curOp.id : NaN, options);
@@ -5120,14 +5124,14 @@
     signalLater(doc, "cursorActivity", doc);
   }
 
-  // Verify that the selection does not partially select any atomic
-  // marked ranges.
+  
+  
   function reCheckSelection(doc) {
     setSelectionInner(doc, skipAtomicInSelection(doc, doc.sel, null, false));
   }
 
-  // Return a selection that does not partially select any atomic
-  // ranges.
+  
+  
   function skipAtomicInSelection(doc, sel, bias, mayClear) {
     var out;
     for (var i = 0; i < sel.ranges.length; i++) {
@@ -5148,9 +5152,9 @@
     if (line.markedSpans) { for (var i = 0; i < line.markedSpans.length; ++i) {
       var sp = line.markedSpans[i], m = sp.marker;
 
-      // Determine if we should prevent the cursor being placed to the left/right of an atomic marker
-      // Historically this was determined using the inclusiveLeft/Right option, but the new way to control it
-      // is with selectLeft/Right
+      
+      
+      
       var preventCursorLeft = ("selectLeft" in m) ? !m.selectLeft : m.inclusiveLeft;
       var preventCursorRight = ("selectRight" in m) ? !m.selectRight : m.inclusiveRight;
 
@@ -5182,7 +5186,7 @@
     return pos
   }
 
-  // Ensure a given position is not inside an atomic range.
+  
   function skipAtomic(doc, pos, oldPos, bias, mayClear) {
     var dir = bias || 1;
     var found = skipAtomicInner(doc, pos, oldPos, dir, mayClear) ||
@@ -5212,9 +5216,9 @@
     cm.setSelection(Pos(cm.firstLine(), 0), Pos(cm.lastLine()), sel_dontScroll);
   }
 
-  // UPDATING
+  
 
-  // Allow "beforeChange" event handlers to influence a change
+  
   function filterChange(doc, change, update) {
     var obj = {
       canceled: false,
@@ -5240,8 +5244,8 @@
     return {from: obj.from, to: obj.to, text: obj.text, origin: obj.origin}
   }
 
-  // Apply a change to a document, and add it to the document's
-  // history, and propagating it to all linked documents.
+  
+  
   function makeChange(doc, change, ignoreReadOnly) {
     if (doc.cm) {
       if (!doc.cm.curOp) { return operation(doc.cm, makeChange)(doc, change, ignoreReadOnly) }
@@ -5253,8 +5257,8 @@
       if (!change) { return }
     }
 
-    // Possibly split or suppress the update based on the presence
-    // of read-only spans in its range.
+    
+    
     var split = sawReadOnlySpans && !ignoreReadOnly && removeReadOnlyRanges(doc, change.from, change.to);
     if (split) {
       for (var i = split.length - 1; i >= 0; --i)
@@ -5281,7 +5285,7 @@
     });
   }
 
-  // Revert a change stored in a document's history.
+  
   function makeChangeFromHistory(doc, type, allowSelectionOnly) {
     var suppress = doc.cm && doc.cm.state.suppressEdits;
     if (suppress && !allowSelectionOnly) { return }
@@ -5289,8 +5293,8 @@
     var hist = doc.history, event, selAfter = doc.sel;
     var source = type == "undo" ? hist.done : hist.undone, dest = type == "undo" ? hist.undone : hist.done;
 
-    // Verify that there is a useable event (so that ctrl-z won't
-    // needlessly clear selection events)
+    
+    
     var i = 0;
     for (; i < source.length; i++) {
       event = source[i];
@@ -5315,8 +5319,8 @@
       } else { break }
     }
 
-    // Build up a reverse change object to add to the opposite history
-    // stack (redo when undoing, and vice versa).
+    
+    
     var antiChanges = [];
     pushSelectionToHistory(selAfter, dest);
     dest.push({changes: antiChanges, generation: hist.generation});
@@ -5339,7 +5343,7 @@
       if (!i && doc.cm) { doc.cm.scrollIntoView({from: change.from, to: changeEnd(change)}); }
       var rebased = [];
 
-      // Propagate to the linked documents
+      
       linkedDocs(doc, function (doc, sharedHist) {
         if (!sharedHist && indexOf(rebased, doc.history) == -1) {
           rebaseHist(doc.history, change);
@@ -5356,8 +5360,8 @@
     }
   }
 
-  // Sub-views need their line numbers shifted when text is added
-  // above or below them in the parent document.
+  
+  
   function shiftDoc(doc, distance) {
     if (distance == 0) { return }
     doc.first += distance;
@@ -5372,8 +5376,8 @@
     }
   }
 
-  // More lower-level change function, handling only a single document
-  // (not linked ones).
+  
+  
   function makeChangeSingleDoc(doc, change, selAfter, spans) {
     if (doc.cm && !doc.cm.curOp)
       { return operation(doc.cm, makeChangeSingleDoc)(doc, change, selAfter, spans) }
@@ -5384,7 +5388,7 @@
     }
     if (change.from.line > doc.lastLine()) { return }
 
-    // Clip the change to the size of this doc
+    
     if (change.from.line < doc.first) {
       var shift = change.text.length - 1 - (doc.first - change.from.line);
       shiftDoc(doc, shift);
@@ -5408,8 +5412,8 @@
       { doc.cantEdit = false; }
   }
 
-  // Handle the interaction of a change to a document with the editor
-  // that this document is part of.
+  
+  
   function makeChangeSingleDocInEditor(cm, change, spans) {
     var doc = cm.doc, display = cm.display, from = change.from, to = change.to;
 
@@ -5446,7 +5450,7 @@
     startWorker(cm, 400);
 
     var lendiff = change.text.length - (to.line - from.line) - 1;
-    // Remember that these lines changed, for updating the display
+    
     if (change.full)
       { regChange(cm); }
     else if (from.line == to.line && change.text.length == 1 && !isWholeLineUpdate(cm.doc, change))
@@ -5477,7 +5481,7 @@
     makeChange(doc, {from: from, to: to, text: code, origin: origin});
   }
 
-  // Rebasing/resetting history to deal with externally-sourced changes
+  
 
   function rebaseHistSelSingle(pos, from, to, diff) {
     if (to < pos.line) {
@@ -5488,13 +5492,13 @@
     }
   }
 
-  // Tries to rebase an array of history events given a change in the
-  // document. If the change touches the same lines as the event, the
-  // event, and everything 'behind' it, is discarded. If the change is
-  // before the event, the event's positions are updated. Uses a
-  // copy-on-write scheme for the positions, to avoid having to
-  // reallocate them all on every rebase, but also avoid problems with
-  // shared position objects being unsafely updated.
+  
+  
+  
+  
+  
+  
+  
   function rebaseHistArray(array, from, to, diff) {
     for (var i = 0; i < array.length; ++i) {
       var sub = array[i], ok = true;
@@ -5529,9 +5533,9 @@
     rebaseHistArray(hist.undone, from, to, diff);
   }
 
-  // Utility for applying a change to a line by handle or number,
-  // returning the number and optionally registering the line as
-  // changed.
+  
+  
+  
   function changeLine(doc, handle, changeType, op) {
     var no = handle, line = handle;
     if (typeof handle == "number") { line = getLine(doc, clipLine(doc, handle)); }
@@ -5541,18 +5545,18 @@
     return line
   }
 
-  // The document is represented as a BTree consisting of leaves, with
-  // chunk of lines in them, and branches, with up to ten leaves or
-  // other branch nodes below them. The top node is always a branch
-  // node, and is the document object itself (meaning it has
-  // additional methods and properties).
-  //
-  // All nodes have parent links. The tree is used both to go from
-  // line numbers to line objects, and to go from objects to numbers.
-  // It also indexes by height, and is used to convert between height
-  // and line object, and to find the total height of the document.
-  //
-  // See also http://marijnhaverbeke.nl/blog/codemirror-line-tree.html
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
   function LeafChunk(lines) {
     var this$1 = this;
@@ -5570,7 +5574,7 @@
   LeafChunk.prototype = {
     chunkSize: function() { return this.lines.length },
 
-    // Remove the n lines at offset 'at'.
+    
     removeInner: function(at, n) {
       var this$1 = this;
 
@@ -5583,13 +5587,13 @@
       this.lines.splice(at, n);
     },
 
-    // Helper used to collapse a small branch into a single leaf.
+    
     collapse: function(lines) {
       lines.push.apply(lines, this.lines);
     },
 
-    // Insert the given array of lines at offset 'at', count them as
-    // having the given height.
+    
+    
     insertInner: function(at, lines, height) {
       var this$1 = this;
 
@@ -5598,7 +5602,7 @@
       for (var i = 0; i < lines.length; ++i) { lines[i].parent = this$1; }
     },
 
-    // Used to iterate over a part of the tree.
+    
     iterN: function(at, n, op) {
       var this$1 = this;
 
@@ -5640,8 +5644,8 @@
           at = 0;
         } else { at -= sz; }
       }
-      // If the result is smaller than 25 lines, ensure that it is a
-      // single leaf node.
+      
+      
       if (this.size - n < 25 &&
           (this.children.length > 1 || !(this.children[0] instanceof LeafChunk))) {
         var lines = [];
@@ -5667,8 +5671,8 @@
         if (at <= sz) {
           child.insertInner(at, lines, height);
           if (child.lines && child.lines.length > 50) {
-            // To avoid memory thrashing when child.lines is huge (e.g. first view of a large file), it's never spliced.
-            // Instead, small slices are taken. They're taken in order because sequential memory accesses are fastest.
+            
+            
             var remaining = child.lines.length % 25 + 25;
             for (var pos = remaining; pos < child.lines.length;) {
               var leaf = new LeafChunk(child.lines.slice(pos, pos += 25));
@@ -5685,14 +5689,14 @@
       }
     },
 
-    // When a node has grown, check whether it should be split.
+    
     maybeSpill: function() {
       if (this.children.length <= 10) { return }
       var me = this;
       do {
         var spilled = me.children.splice(me.children.length - 5, 5);
         var sibling = new BranchChunk(spilled);
-        if (!me.parent) { // Become the parent node
+        if (!me.parent) { 
           var copy = new BranchChunk(me.children);
           copy.parent = me;
           me.children = [copy, sibling];
@@ -5723,7 +5727,7 @@
     }
   };
 
-  // Line widgets are block elements displayed above or below a line.
+  
 
   var LineWidget = function(doc, node, options) {
     var this$1 = this;
@@ -5796,21 +5800,21 @@
     return widget
   }
 
-  // TEXTMARKERS
+  
 
-  // Created with markText and setBookmark methods. A TextMarker is a
-  // handle that can be used to clear or find a marked position in the
-  // document. Line objects hold arrays (markedSpans) containing
-  // {from, to, marker} object pointing to such marker objects, and
-  // indicating that such a marker is present on that line. Multiple
-  // lines may point to the same marker when it spans across lines.
-  // The spans will have null for their from/to properties when the
-  // marker continues beyond the start/end of the line. Markers have
-  // links back to the lines they currently touch.
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
-  // Collapsed markers have unique ids, in order to be able to order
-  // them, which is needed for uniquely determining an outer marker
-  // when they overlap (they may nest, but not partially overlap).
+  
+  
+  
   var nextMarkerId = 0;
 
   var TextMarker = function(doc, type) {
@@ -5820,7 +5824,7 @@
     this.id = ++nextMarkerId;
   };
 
-  // Clear the marker.
+  
   TextMarker.prototype.clear = function () {
       var this$1 = this;
 
@@ -5865,11 +5869,11 @@
     if (this.parent) { this.parent.clear(); }
   };
 
-  // Find the position of the marker in the document. Returns a {from,
-  // to} object by default. Side can be passed to get a specific side
-  // -- 0 (both), -1 (left), or 1 (right). When lineObj is true, the
-  // Pos objects returned contain a line object, rather than a line
-  // number (used to prevent looking up the same line twice).
+  
+  
+  
+  
+  
   TextMarker.prototype.find = function (side, lineObj) {
       var this$1 = this;
 
@@ -5890,8 +5894,8 @@
     return from && {from: from, to: to}
   };
 
-  // Signals that the marker's widget changed, and surrounding layout
-  // should be recomputed.
+  
+  
   TextMarker.prototype.changed = function () {
       var this$1 = this;
 
@@ -5934,22 +5938,22 @@
   };
   eventMixin(TextMarker);
 
-  // Create a marker, wire it up to the right lines, and
+  
   function markText(doc, from, to, options, type) {
-    // Shared markers (across linked documents) are handled separately
-    // (markTextShared will call out to this again, once per
-    // document).
+    
+    
+    
     if (options && options.shared) { return markTextShared(doc, from, to, options, type) }
-    // Ensure we are in an operation.
+    
     if (doc.cm && !doc.cm.curOp) { return operation(doc.cm, markText)(doc, from, to, options, type) }
 
     var marker = new TextMarker(doc, type), diff = cmp(from, to);
     if (options) { copyObj(options, marker, false); }
-    // Don't connect empty markers unless clearWhenEmpty is false
+    
     if (diff > 0 || diff == 0 && marker.clearWhenEmpty !== false)
       { return marker }
     if (marker.replacedWith) {
-      // Showing up as a widget implies collapsed (widget replaces text)
+      
       marker.collapsed = true;
       marker.widgetNode = eltP("span", [marker.replacedWith], "CodeMirror-widget");
       if (!options.handleMouseEvents) { marker.widgetNode.setAttribute("cm-ignore-events", "true"); }
@@ -5975,7 +5979,7 @@
                                          curLine == to.line ? to.ch : null));
       ++curLine;
     });
-    // lineIsHidden depends on the presence of the spans, so needs a second pass
+    
     if (marker.collapsed) { doc.iter(from.line, to.line + 1, function (line) {
       if (lineIsHidden(doc, line)) { updateLineHeight(line, 0); }
     }); }
@@ -5992,7 +5996,7 @@
       marker.atomic = true;
     }
     if (cm) {
-      // Sync editor state
+      
       if (updateMaxLine) { cm.curOp.updateMaxLine = true; }
       if (marker.collapsed)
         { regChange(cm, from.line, to.line + 1); }
@@ -6005,11 +6009,11 @@
     return marker
   }
 
-  // SHARED TEXTMARKERS
+  
 
-  // A shared marker spans multiple linked documents. It is
-  // implemented as a meta-marker-object controlling multiple normal
-  // markers.
+  
+  
+  
   var SharedTextMarker = function(markers, primary) {
     var this$1 = this;
 
@@ -6108,16 +6112,16 @@
 
   Doc.prototype = createObj(BranchChunk.prototype, {
     constructor: Doc,
-    // Iterate over the document. Supports two forms -- with only one
-    // argument, it calls that for each line in the document. With
-    // three, it iterates over the range given by the first two (with
-    // the second being non-inclusive).
+    
+    
+    
+    
     iter: function(from, to, op) {
       if (op) { this.iterN(from - this.first, to - from, op); }
       else { this.iterN(this.first, this.first + this.size, from); }
     },
 
-    // Non-public interface for adding and removing lines.
+    
     insert: function(at, lines) {
       var height = 0;
       for (var i = 0; i < lines.length; ++i) { height += lines[i].height; }
@@ -6125,8 +6129,8 @@
     },
     remove: function(at, n) { this.removeInner(at - this.first, n); },
 
-    // From here, the methods are part of the public interface. Most
-    // are also available from CodeMirror (editor) instances.
+    
+    
 
     getValue: function(lineSep) {
       var lines = getLines(this, this.first, this.first + this.size);
@@ -6428,7 +6432,7 @@
       var index = coords.ch;
       if (coords.line < this.first || coords.ch < 0) { return 0 }
       var sepSize = this.lineSeparator().length;
-      this.iter(this.first, coords.line, function (line) { // iter aborts when callback returns a truthy value
+      this.iter(this.first, coords.line, function (line) { 
         index += line.text.length + sepSize;
       });
       return index
@@ -6471,7 +6475,7 @@
         detachSharedMarkers(findSharedMarkers(this$1));
         break
       } }
-      // If the histories were shared, split them again
+      
       if (other.history == this.history) {
         var splitIds = [other.id];
         linkedDocs(other, function (doc) { return splitIds.push(doc.id); }, true);
@@ -6500,11 +6504,11 @@
     })
   });
 
-  // Public alias.
+  
   Doc.prototype.eachLine = Doc.prototype.iter;
 
-  // Kludge to work around strange IE behavior where it'll sometimes
-  // re-fire a series of drag-related events right after the drop (#1551)
+  
+  
   var lastDrop = 0;
 
   function onDrop(e) {
@@ -6516,8 +6520,8 @@
     if (ie) { lastDrop = +new Date; }
     var pos = posFromMouse(cm, e, true), files = e.dataTransfer.files;
     if (!pos || cm.isReadOnly()) { return }
-    // Might be a file drop, in which case we simply extract the text
-    // and insert it.
+    
+    
     if (files && files.length && window.FileReader && window.File) {
       var n = files.length, text = Array(n), read = 0;
       var loadFile = function (file, i) {
@@ -6542,11 +6546,11 @@
         reader.readAsText(file);
       };
       for (var i = 0; i < n; ++i) { loadFile(files[i], i); }
-    } else { // Normal drop
-      // Don't do a replace if the drop happened inside of the selected text.
+    } else { 
+      
       if (cm.state.draggingText && cm.doc.sel.contains(pos) > -1) {
         cm.state.draggingText(e);
-        // Ensure the editor is re-focused
+        
         setTimeout(function () { return cm.display.input.focus(); }, 20);
         return
       }
@@ -6574,15 +6578,15 @@
     e.dataTransfer.setData("Text", cm.getSelection());
     e.dataTransfer.effectAllowed = "copyMove";
 
-    // Use dummy image instead of default browsers image.
-    // Recent Safari (~6.0.2) have a tendency to segfault when this happens, so we don't do it there.
+    
+    
     if (e.dataTransfer.setDragImage && !safari) {
       var img = elt("img", null, null, "position: fixed; left: 0; top: 0;");
       img.src = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
       if (presto) {
         img.width = img.height = 1;
         cm.display.wrapper.appendChild(img);
-        // Force a relayout, or Opera won't use our image for some obscure reason
+        
         img._top = img.offsetTop;
       }
       e.dataTransfer.setDragImage(img, 0, 0);
@@ -6609,9 +6613,9 @@
     }
   }
 
-  // These must be handled carefully, because naively registering a
-  // handler for each editor will cause the editors to never be
-  // garbage collected.
+  
+  
+  
 
   function forEachCodeMirror(f) {
     if (!document.getElementsByClassName) { return }
@@ -6632,7 +6636,7 @@
     globalsRegistered = true;
   }
   function registerGlobalHandlers() {
-    // When the window resizes, we need to refresh active editors.
+    
     var resizeTimer;
     on(window, "resize", function () {
       if (resizeTimer == null) { resizeTimer = setTimeout(function () {
@@ -6640,13 +6644,13 @@
         forEachCodeMirror(onResize);
       }, 100); }
     });
-    // When the window loses focus, we want to show the editor as blurred
+    
     on(window, "blur", function () { return forEachCodeMirror(onBlur); });
   }
-  // Called when the window resizes
+  
   function onResize(cm) {
     var d = cm.display;
-    // Might be a text scaling operation, clear size caches.
+    
     d.cachedCharWidth = d.cachedTextHeight = d.cachedPaddingH = null;
     d.scrollbarsClipped = false;
     cm.setSize();
@@ -6663,11 +6667,11 @@
     63273: "Home", 63275: "End", 63276: "PageUp", 63277: "PageDown", 63302: "Insert"
   };
 
-  // Number keys
+  
   for (var i = 0; i < 10; i++) { keyNames[i + 48] = keyNames[i + 96] = String(i); }
-  // Alphabetic keys
+  
   for (var i$1 = 65; i$1 <= 90; i$1++) { keyNames[i$1] = String.fromCharCode(i$1); }
-  // Function keys
+  
   for (var i$2 = 1; i$2 <= 12; i$2++) { keyNames[i$2 + 111] = keyNames[i$2 + 63235] = "F" + i$2; }
 
   var keyMap = {};
@@ -6680,9 +6684,9 @@
     "Enter": "newlineAndIndent", "Insert": "toggleOverwrite",
     "Esc": "singleSelection"
   };
-  // Note that the save and find-related commands aren't defined by
-  // default. User code or addons can define them. Unknown commands
-  // are simply ignored.
+  
+  
+  
   keyMap.pcDefault = {
     "Ctrl-A": "selectAll", "Ctrl-D": "deleteLine", "Ctrl-Z": "undo", "Shift-Ctrl-Z": "redo", "Ctrl-Y": "redo",
     "Ctrl-Home": "goDocStart", "Ctrl-End": "goDocEnd", "Ctrl-Up": "goLineUp", "Ctrl-Down": "goLineDown",
@@ -6693,7 +6697,7 @@
     "Ctrl-U": "undoSelection", "Shift-Ctrl-U": "redoSelection", "Alt-U": "redoSelection",
     "fallthrough": "basic"
   };
-  // Very basic readline/emacs-style bindings, which are standard on Mac.
+  
   keyMap.emacsy = {
     "Ctrl-F": "goCharRight", "Ctrl-B": "goCharLeft", "Ctrl-P": "goLineUp", "Ctrl-N": "goLineDown",
     "Alt-F": "goWordRight", "Alt-B": "goWordLeft", "Ctrl-A": "goLineStart", "Ctrl-E": "goLineEnd",
@@ -6713,7 +6717,7 @@
   };
   keyMap["default"] = mac ? keyMap.macDefault : keyMap.pcDefault;
 
-  // KEYMAP DISPATCH
+  
 
   function normalizeKeyName(name) {
     var parts = name.split(/-(?!$)/);
@@ -6734,11 +6738,11 @@
     return name
   }
 
-  // This is a kludge to keep keymaps mostly working as raw objects
-  // (backwards compatibility) while at the same time support features
-  // like normalization and multi-stroke key bindings. It compiles a
-  // new normalized keymap, and then updates the old object to reflect
-  // this.
+  
+  
+  
+  
+  
   function normalizeKeyMap(keymap) {
     var copy = {};
     for (var keyname in keymap) { if (keymap.hasOwnProperty(keyname)) {
@@ -6783,8 +6787,8 @@
     }
   }
 
-  // Modifier key presses don't count as 'real' key presses for the
-  // purpose of keymap fallthrough.
+  
+  
   function isModifierKey(value) {
     var name = typeof value == "string" ? value : keyNames[value.keyCode];
     return name == "Ctrl" || name == "Alt" || name == "Shift" || name == "Mod"
@@ -6799,13 +6803,13 @@
     return name
   }
 
-  // Look up the name of a key as indicated by an event object.
+  
   function keyName(event, noShift) {
     if (presto && event.keyCode == 34 && event["char"]) { return false }
     var name = keyNames[event.keyCode];
     if (name == null || event.altGraphKey) { return false }
-    // Ctrl-ScrollLock has keyCode 3, same as Ctrl-Pause,
-    // so we'll use event.code when available (Chrome 48+, FF 38+, Safari 10.1+)
+    
+    
     if (event.keyCode == 3 && event.code) { name = event.code; }
     return addModifierNames(name, event, noShift)
   }
@@ -6814,12 +6818,12 @@
     return typeof val == "string" ? keyMap[val] : val
   }
 
-  // Helper for deleting text near the selection(s), used to implement
-  // backspace, delete, and similar functionality.
+  
+  
   function deleteNearSelection(cm, compute) {
     var ranges = cm.doc.sel.ranges, kill = [];
-    // Build up a set of ranges to kill first, merging overlapping
-    // ranges.
+    
+    
     for (var i = 0; i < ranges.length; i++) {
       var toKill = compute(ranges[i]);
       while (kill.length && cmp(toKill.from, lst(kill).to) <= 0) {
@@ -6831,7 +6835,7 @@
       }
       kill.push(toKill);
     }
-    // Next, remove those actual ranges.
+    
     runInOp(cm, function () {
       for (var i = kill.length - 1; i >= 0; i--)
         { replaceRange(cm.doc, "", kill[i].from, kill[i].to, "+delete"); }
@@ -6857,12 +6861,12 @@
         var moveInStorageOrder = (dir < 0) == (part.level == 1);
         var sticky = moveInStorageOrder ? "after" : "before";
         var ch;
-        // With a wrapped rtl chunk (possibly spanning multiple bidi parts),
-        // it could be that the last bidi part is not on the last visual line,
-        // since visual lines contain content order-consecutive chunks.
-        // Thus, in rtl, we are looking for the first (content-order) character
-        // in the rtl chunk that is on the last line (that is, the same line
-        // as the last (content-order) character).
+        
+        
+        
+        
+        
+        
         if (part.level > 0 || cm.doc.direction == "rtl") {
           var prep = prepareMeasureForLine(cm, lineObj);
           ch = dir < 0 ? lineObj.text.length - 1 : 0;
@@ -6888,8 +6892,8 @@
     }
     var partPos = getBidiPartAt(bidi, start.ch, start.sticky), part = bidi[partPos];
     if (cm.doc.direction == "ltr" && part.level % 2 == 0 && (dir > 0 ? part.to > start.ch : part.from < start.ch)) {
-      // Case 1: We move within an ltr part in an ltr editor. Even with wrapped lines,
-      // nothing interesting happens.
+      
+      
       return moveLogically(line, start, dir)
     }
 
@@ -6906,14 +6910,14 @@
       var moveInStorageOrder = (part.level == 1) == (dir < 0);
       var ch = mv(start, moveInStorageOrder ? 1 : -1);
       if (ch != null && (!moveInStorageOrder ? ch >= part.from && ch >= wrappedLineExtent.begin : ch <= part.to && ch <= wrappedLineExtent.end)) {
-        // Case 2: We move within an rtl part or in an rtl editor on the same visual line
+        
         var sticky = moveInStorageOrder ? "before" : "after";
         return new Pos(start.line, ch, sticky)
       }
     }
 
-    // Case 3: Could not move within this bidi part in this visual line, so leave
-    // the current bidi part
+    
+    
 
     var searchInVisualLine = function (partPos, dir, wrappedLineExtent) {
       var getRes = function (ch, moveInStorageOrder) { return moveInStorageOrder
@@ -6930,23 +6934,23 @@
       }
     };
 
-    // Case 3a: Look for other bidi parts on the same visual line
+    
     var res = searchInVisualLine(partPos + dir, dir, wrappedLineExtent);
     if (res) { return res }
 
-    // Case 3b: Look for other bidi parts on the next visual line
+    
     var nextCh = dir > 0 ? wrappedLineExtent.end : mv(wrappedLineExtent.begin, -1);
     if (nextCh != null && !(dir > 0 && nextCh == line.text.length)) {
       res = searchInVisualLine(dir > 0 ? 0 : bidi.length - 1, dir, getWrappedLineExtent(nextCh));
       if (res) { return res }
     }
 
-    // Case 4: Nowhere to move
+    
     return null
   }
 
-  // Commands are parameter-less actions that can be performed on an
-  // editor, mostly used for keybindings.
+  
+  
   var commands = {
     selectAll: selectAll,
     singleSelection: function (cm) { return cm.setSelection(cm.getCursor("anchor"), cm.getCursor("head"), sel_dontScroll); },
@@ -7042,13 +7046,13 @@
       if (cm.somethingSelected()) { cm.indentSelection("add"); }
       else { cm.execCommand("insertTab"); }
     },
-    // Swap the two chars left and right of each selection's head.
-    // Move cursor behind the two swapped characters afterwards.
-    //
-    // Doesn't consider line feeds a character.
-    // Doesn't scan more than one line above to find a character.
-    // Doesn't do anything on an empty line.
-    // Doesn't do anything with non-empty selections.
+    
+    
+    
+    
+    
+    
+    
     transposeChars: function (cm) { return runInOp(cm, function () {
       var ranges = cm.listSelections(), newSel = [];
       for (var i = 0; i < ranges.length; i++) {
@@ -7112,14 +7116,14 @@
     return start
   }
 
-  // Run a handler that was bound to a key.
+  
   function doHandleBinding(cm, bound, dropShift) {
     if (typeof bound == "string") {
       bound = commands[bound];
       if (!bound) { return false }
     }
-    // Ensure previous input has been read, so that the handler sees a
-    // consistent view of the document
+    
+    
     cm.display.input.ensurePolled();
     var prevShift = cm.display.shift, done = false;
     try {
@@ -7142,8 +7146,8 @@
       || lookupKey(name, cm.options.keyMap, handle, cm)
   }
 
-  // Note that, despite the name, this function is also used to check
-  // for bound mouse clicks.
+  
+  
 
   var stopSeq = new Delayed;
 
@@ -7181,15 +7185,15 @@
     return !!result
   }
 
-  // Handle a key from the keydown event.
+  
   function handleKeyBinding(cm, e) {
     var name = keyName(e, true);
     if (!name) { return false }
 
     if (e.shiftKey && !cm.state.keySeq) {
-      // First try to resolve full name (including 'Shift-'). Failing
-      // that, see if there is a cursor-motion command (starting with
-      // 'go') bound to the keyname without 'Shift-'.
+      
+      
+      
       return dispatchKey(cm, "Shift-" + name, e, function (b) { return doHandleBinding(cm, b, true); })
           || dispatchKey(cm, name, e, function (b) {
                if (typeof b == "string" ? /^go[A-Z]/.test(b) : b.motion)
@@ -7200,7 +7204,7 @@
     }
   }
 
-  // Handle a key from the keypress event
+  
   function handleCharBinding(cm, e, ch) {
     return dispatchKey(cm, "'" + ch + "'", e, function (b) { return doHandleBinding(cm, b, true); })
   }
@@ -7210,19 +7214,19 @@
     var cm = this;
     cm.curOp.focus = activeElt();
     if (signalDOMEvent(cm, e)) { return }
-    // IE does strange things with escape.
+    
     if (ie && ie_version < 11 && e.keyCode == 27) { e.returnValue = false; }
     var code = e.keyCode;
     cm.display.shift = code == 16 || e.shiftKey;
     var handled = handleKeyBinding(cm, e);
     if (presto) {
       lastStoppedKey = handled ? code : null;
-      // Opera has no cut event... we try to at least catch the key combo
+      
       if (!handled && code == 88 && !hasCopyEvent && (mac ? e.metaKey : e.ctrlKey))
         { cm.replaceSelection("", null, "cut"); }
     }
 
-    // Turn mouse into crosshair when Alt is held on Mac.
+    
     if (code == 18 && !/\bCodeMirror-crosshair\b/.test(cm.display.lineDiv.className))
       { showCrossHair(cm); }
   }
@@ -7254,7 +7258,7 @@
     if (presto && keyCode == lastStoppedKey) {lastStoppedKey = null; e_preventDefault(e); return}
     if ((presto && (!e.which || e.which < 10)) && handleKeyBinding(cm, e)) { return }
     var ch = String.fromCharCode(charCode == null ? keyCode : charCode);
-    // Some browsers fire keypress events for backspace
+    
     if (ch == "\x08") { return }
     if (handleCharBinding(cm, e, ch)) { return }
     cm.display.input.onKeyPress(e);
@@ -7290,11 +7294,11 @@
     }
   }
 
-  // A mouse down can be a single click, double click, triple click,
-  // start of selection drag, start of text drag, new cursor
-  // (ctrl-click), rectangle drag (alt-drag), or xwin
-  // middle-click-paste. Or it might be a click on something we should
-  // not interfere with, such as a scrollbar or widget.
+  
+  
+  
+  
+  
   function onMouseDown(e) {
     var cm = this, display = cm.display;
     if (signalDOMEvent(cm, e) || display.activeTouch && display.input.supportsTouch()) { return }
@@ -7303,8 +7307,8 @@
 
     if (eventInWidget(display, e)) {
       if (!webkit) {
-        // Briefly turn off draggability, to allow widgets to do
-        // normal dragging things.
+        
+        
         display.scroller.draggable = false;
         setTimeout(function () { return display.scroller.draggable = true; }, 100);
       }
@@ -7314,7 +7318,7 @@
     var pos = posFromMouse(cm, e), button = e_button(e), repeat = pos ? clickRepeat(pos, button) : "single";
     window.focus();
 
-    // #3261: make sure, that we're not starting a second selection
+    
     if (button == 1 && cm.state.selectingText)
       { cm.state.selectingText(e); }
 
@@ -7381,8 +7385,8 @@
       { leftButtonSelect(cm, event, pos, behavior); }
   }
 
-  // Start a text drag. When it ends, see if any dragging actually
-  // happen, and treat as a click if it didn't.
+  
+  
   function leftButtonStartDrag(cm, event, pos, behavior) {
     var display = cm.display, moved = false;
     var dragEnd = operation(cm, function (e) {
@@ -7396,7 +7400,7 @@
         e_preventDefault(e);
         if (!behavior.addNew)
           { extendSelection(cm.doc, pos, null, null, behavior.extend); }
-        // Work around unexplainable focus problem in IE9 (#2127) and Chrome (#3081)
+        
         if (webkit || ie && ie_version == 9)
           { setTimeout(function () {display.wrapper.ownerDocument.body.focus(); display.input.focus();}, 20); }
         else
@@ -7407,11 +7411,11 @@
       moved = moved || Math.abs(event.clientX - e2.clientX) + Math.abs(event.clientY - e2.clientY) >= 10;
     };
     var dragStart = function () { return moved = true; };
-    // Let the drag handler handle this.
+    
     if (webkit) { display.scroller.draggable = true; }
     cm.state.draggingText = dragEnd;
     dragEnd.copy = !behavior.moveOnDrag;
-    // IE's approach to draggable
+    
     if (display.scroller.dragDrop) { display.scroller.dragDrop(); }
     on(display.wrapper.ownerDocument, "mouseup", dragEnd);
     on(display.wrapper.ownerDocument, "mousemove", mouseMove);
@@ -7430,7 +7434,7 @@
     return new Range(result.from, result.to)
   }
 
-  // Normal selection, as opposed to text dragging.
+  
   function leftButtonSelect(cm, event, start, behavior) {
     var display = cm.display, doc = cm.doc;
     e_preventDefault(event);
@@ -7515,10 +7519,10 @@
     }
 
     var editorSize = display.wrapper.getBoundingClientRect();
-    // Used to ensure timeout re-tries don't fire when another extend
-    // happened in the meantime (clearTimeout isn't reliable -- at
-    // least on Chrome, the timeouts still happen even when cleared,
-    // if the clear happens after their scheduled firing time).
+    
+    
+    
+    
     var counter = 0;
 
     function extend(e) {
@@ -7544,9 +7548,9 @@
     function done(e) {
       cm.state.selectingText = false;
       counter = Infinity;
-      // If e is null or undefined we interpret this as someone trying
-      // to explicitly cancel the selection rather than the user
-      // letting go of the mouse button.
+      
+      
+      
       if (e) {
         e_preventDefault(e);
         display.input.focus();
@@ -7566,8 +7570,8 @@
     on(display.wrapper.ownerDocument, "mouseup", up);
   }
 
-  // Used when mouse-selecting to adjust the anchor to the proper side
-  // of a bidi jump depending on the visual position of the head.
+  
+  
   function bidiSimplify(cm, range$$1) {
     var anchor = range$$1.anchor;
     var head = range$$1.head;
@@ -7580,8 +7584,8 @@
     var boundary = index + ((part.from == anchor.ch) == (part.level != 1) ? 0 : 1);
     if (boundary == 0 || boundary == order.length) { return range$$1 }
 
-    // Compute the relative visual position of the head compared to the
-    // anchor (<0 is to the left, >0 to the right)
+    
+    
     var leftSide;
     if (head.line != anchor.line) {
       leftSide = (head.line - anchor.line) * (cm.doc.direction == "ltr" ? 1 : -1) > 0;
@@ -7601,8 +7605,8 @@
   }
 
 
-  // Determines whether an event happened in the gutter, and fires the
-  // handlers for the corresponding event.
+  
+  
   function gutterEvent(cm, e, type, prevent) {
     var mX, mY;
     if (e.touches) {
@@ -7636,11 +7640,11 @@
     return gutterEvent(cm, e, "gutterClick", true)
   }
 
-  // CONTEXT MENU HANDLING
+  
 
-  // To make the context menu work, we need to briefly unhide the
-  // textarea (making it as unobtrusive as possible) to let the
-  // right-click take effect on it.
+  
+  
+  
   function onContextMenu(cm, e) {
     if (eventInWidget(cm.display, e) || contextMenuInGutter(cm, e)) { return }
     if (signalDOMEvent(cm, e, "contextmenu")) { return }
@@ -7674,11 +7678,11 @@
 
     CodeMirror.defineOption = option;
 
-    // Passed to option handlers when there is no old value.
+    
     CodeMirror.Init = Init;
 
-    // These two are, on init, called from the constructor because they
-    // have to be initialized before the editor can start at all.
+    
+    
     option("value", "", function (cm, val) { return cm.setValue(val); }, true);
     option("mode", null, function (cm, val) {
       cm.doc.modeOption = val;
@@ -7717,7 +7721,7 @@
     option("specialCharPlaceholder", defaultSpecialCharPlaceholder, function (cm) { return cm.refresh(); }, true);
     option("electricChars", true);
     option("inputStyle", mobile ? "contenteditable" : "textarea", function () {
-      throw new Error("inputStyle can not (yet) be changed in a running editor") // FIXME
+      throw new Error("inputStyle can not (yet) be changed in a running editor") 
     }, true);
     option("spellcheck", false, function (cm, val) { return cm.getInputField().spellcheck = val; }, true);
     option("autocorrect", false, function (cm, val) { return cm.getInputField().autocorrect = val; }, true);
@@ -7829,8 +7833,8 @@
     setTimeout(function () { return updateScrollbars(cm); }, 100);
   }
 
-  // A CodeMirror instance represents an editor. This is the object
-  // that user code is usually dealing with.
+  
+  
 
   function CodeMirror(place, options) {
     var this$1 = this;
@@ -7838,7 +7842,7 @@
     if (!(this instanceof CodeMirror)) { return new CodeMirror(place, options) }
 
     this.options = options = options ? copyObj(options) : {};
-    // Determine effective options based on given values and defaults.
+    
     copyObj(defaults, options, false);
 
     var doc = options.value;
@@ -7855,25 +7859,25 @@
     initScrollbars(this);
 
     this.state = {
-      keyMaps: [],  // stores maps added by addKeyMap
-      overlays: [], // highlighting overlays, as added by addOverlay
-      modeGen: 0,   // bumped when mode/overlay changes, used to invalidate highlighting info
+      keyMaps: [],  
+      overlays: [], 
+      modeGen: 0,   
       overwrite: false,
       delayingBlurEvent: false,
       focused: false,
-      suppressEdits: false, // used to disable editing during key handlers when in readOnly mode
-      pasteIncoming: -1, cutIncoming: -1, // help recognize paste/cut edits in input.poll
+      suppressEdits: false, 
+      pasteIncoming: -1, cutIncoming: -1, 
       selectingText: false,
       draggingText: false,
-      highlight: new Delayed(), // stores highlight worker timeout
-      keySeq: null,  // Unfinished key sequence
+      highlight: new Delayed(), 
+      keySeq: null,  
       specialChars: null
     };
 
     if (options.autofocus && !mobile) { display.input.focus(); }
 
-    // Override magic textarea content restore that IE sometimes does
-    // on our hidden textarea on reload
+    
+    
     if (ie && ie_version < 11) { setTimeout(function () { return this$1.display.input.reset(true); }, 20); }
 
     registerEventHandlers(this);
@@ -7894,23 +7898,23 @@
     if (options.finishInit) { options.finishInit(this); }
     for (var i = 0; i < initHooks.length; ++i) { initHooks[i](this$1); }
     endOperation(this);
-    // Suppress optimizelegibility in Webkit, since it breaks text
-    // measuring on line wrapping boundaries.
+    
+    
     if (webkit && options.lineWrapping &&
         getComputedStyle(display.lineDiv).textRendering == "optimizelegibility")
       { display.lineDiv.style.textRendering = "auto"; }
   }
 
-  // The default configuration options.
+  
   CodeMirror.defaults = defaults;
-  // Functions to run when options are changed.
+  
   CodeMirror.optionHandlers = optionHandlers;
 
-  // Attach the necessary event handlers when initializing the editor
+  
   function registerEventHandlers(cm) {
     var d = cm.display;
     on(d.scroller, "mousedown", operation(cm, onMouseDown));
-    // Older IE's will not fire a second mousedown for a double click
+    
     if (ie && ie_version < 11)
       { on(d.scroller, "dblclick", operation(cm, function (e) {
         if (signalDOMEvent(cm, e)) { return }
@@ -7922,12 +7926,12 @@
       })); }
     else
       { on(d.scroller, "dblclick", function (e) { return signalDOMEvent(cm, e) || e_preventDefault(e); }); }
-    // Some browsers fire contextmenu *after* opening the menu, at
-    // which point we can't mess with it anymore. Context menu is
-    // handled in onMouseDown for these browsers.
+    
+    
+    
     on(d.scroller, "contextmenu", function (e) { return onContextMenu(cm, e); });
 
-    // Used to suppress mouse event handling when a touch happens
+    
     var touchFinished, prevTouch = {end: 0};
     function finishTouch() {
       if (d.activeTouch) {
@@ -7967,11 +7971,11 @@
       if (touch && !eventInWidget(d, e) && touch.left != null &&
           !touch.moved && new Date - touch.start < 300) {
         var pos = cm.coordsChar(d.activeTouch, "page"), range;
-        if (!touch.prev || farAway(touch, touch.prev)) // Single tap
+        if (!touch.prev || farAway(touch, touch.prev)) 
           { range = new Range(pos, pos); }
-        else if (!touch.prev.prev || farAway(touch, touch.prev.prev)) // Double tap
+        else if (!touch.prev.prev || farAway(touch, touch.prev.prev)) 
           { range = cm.findWordAt(pos); }
-        else // Triple tap
+        else 
           { range = new Range(Pos(pos.line, 0), clipPos(cm.doc, Pos(pos.line + 1, 0))); }
         cm.setSelection(range.anchor, range.head);
         cm.focus();
@@ -7981,8 +7985,8 @@
     });
     on(d.scroller, "touchcancel", finishTouch);
 
-    // Sync scrolling between fake scrollbars and real scrollable
-    // area, ensure viewport is updated when scrolling.
+    
+    
     on(d.scroller, "scroll", function () {
       if (d.scroller.clientHeight) {
         updateScrollTop(cm, d.scroller.scrollTop);
@@ -7991,11 +7995,11 @@
       }
     });
 
-    // Listen to wheel events in order to try and update the viewport on time.
+    
     on(d.scroller, "mousewheel", function (e) { return onScrollWheel(cm, e); });
     on(d.scroller, "DOMMouseScroll", function (e) { return onScrollWheel(cm, e); });
 
-    // Prevent wrapper from ever scrolling
+    
     on(d.wrapper, "scroll", function () { return d.wrapper.scrollTop = d.wrapper.scrollLeft = 0; });
 
     d.dragFunctions = {
@@ -8017,17 +8021,17 @@
   var initHooks = [];
   CodeMirror.defineInitHook = function (f) { return initHooks.push(f); };
 
-  // Indent the given line. The how parameter can be "smart",
-  // "add"/null, "subtract", or "prev". When aggressive is false
-  // (typically set to true for forced single-line indents), empty
-  // lines are not indented, and places where the mode returns Pass
-  // are left alone.
+  
+  
+  
+  
+  
   function indentLine(cm, n, how, aggressive) {
     var doc = cm.doc, state;
     if (how == null) { how = "add"; }
     if (how == "smart") {
-      // Fall back to "prev" when the mode doesn't have an indentation
-      // method.
+      
+      
       if (!doc.mode.indent) { how = "prev"; }
       else { state = getContextBefore(cm, n).state; }
     }
@@ -8068,8 +8072,8 @@
       line.stateAfter = null;
       return true
     } else {
-      // Ensure that, if the cursor was in the whitespace at the start
-      // of the line, it is moved to the end of that space.
+      
+      
       for (var i$1 = 0; i$1 < doc.sel.ranges.length; i$1++) {
         var range = doc.sel.ranges[i$1];
         if (range.head.line == n && range.head.ch < curSpaceString.length) {
@@ -8081,9 +8085,9 @@
     }
   }
 
-  // This will be set to a {lineWise: bool, text: [string]} object, so
-  // that, when pasting, we know what kind of selections the copied
-  // text was made out of.
+  
+  
+  
   var lastCopied = null;
 
   function setLastCopied(newLastCopied) {
@@ -8098,7 +8102,7 @@
     var recent = +new Date - 200;
     var paste = origin == "paste" || cm.state.pasteIncoming > recent;
     var textLines = splitLinesAuto(inserted), multiPaste = null;
-    // When pasting N lines into N selections, insert one line per selection
+    
     if (paste && sel.ranges.length > 1) {
       if (lastCopied && lastCopied.text.join("\n") == inserted) {
         if (sel.ranges.length % lastCopied.text.length == 0) {
@@ -8112,14 +8116,14 @@
     }
 
     var updateInput = cm.curOp.updateInput;
-    // Normal behavior is to insert the new text into every selection
+    
     for (var i$1 = sel.ranges.length - 1; i$1 >= 0; i$1--) {
       var range$$1 = sel.ranges[i$1];
       var from = range$$1.from(), to = range$$1.to();
       if (range$$1.empty()) {
-        if (deleted && deleted > 0) // Handle deletion
+        if (deleted && deleted > 0) 
           { from = Pos(from.line, from.ch - deleted); }
-        else if (cm.state.overwrite && !paste) // Handle overwrite
+        else if (cm.state.overwrite && !paste) 
           { to = Pos(to.line, Math.min(getLine(doc, to.line).text.length, to.ch + lst(textLines).length)); }
         else if (paste && lastCopied && lastCopied.lineWise && lastCopied.text.join("\n") == inserted)
           { from = to = Pos(from.line, 0); }
@@ -8149,7 +8153,7 @@
   }
 
   function triggerElectric(cm, inserted) {
-    // When an 'electric' character is inserted, immediately trigger a reindent
+    
     if (!cm.options.electricChars || !cm.options.smartIndent) { return }
     var sel = cm.doc.sel;
 
@@ -8192,25 +8196,25 @@
   function hiddenTextarea() {
     var te = elt("textarea", null, null, "position: absolute; bottom: -1em; padding: 0; width: 1px; height: 1em; outline: none");
     var div = elt("div", [te], null, "overflow: hidden; position: relative; width: 3px; height: 0px;");
-    // The textarea is kept positioned near the cursor to prevent the
-    // fact that it'll be scrolled into view on input from scrolling
-    // our fake cursor out of view. On webkit, when wrap=off, paste is
-    // very slow. So make the area wide instead.
+    
+    
+    
+    
     if (webkit) { te.style.width = "1000px"; }
     else { te.setAttribute("wrap", "off"); }
-    // If border: 0; -- iOS fails to open keyboard (issue #1287)
+    
     if (ios) { te.style.border = "1px solid black"; }
     disableBrowserMagic(te);
     return div
   }
 
-  // The publicly visible API. Note that methodOp(f) means
-  // 'wrap f in an operation, performed on its `this` parameter'.
+  
+  
 
-  // This is not the complete set of editor methods. Most of the
-  // methods defined on the Doc type are also injected into
-  // CodeMirror.prototype, for backwards compatibility and
-  // convenience.
+  
+  
+  
+  
 
   function addEditorMethods(CodeMirror) {
     var optionHandlers = CodeMirror.optionHandlers;
@@ -8300,8 +8304,8 @@
         }
       }),
 
-      // Fetch the parser token for a given character. Useful for hacks
-      // that want to inspect the mode state (say, for completion).
+      
+      
       getTokenAt: function(pos, precise) {
         return takeToken(this, pos, precise)
       },
@@ -8421,7 +8425,7 @@
         } else if (vert == "above" || vert == "near") {
           var vspace = Math.max(display.wrapper.clientHeight, this.doc.height),
           hspace = Math.max(display.sizer.clientWidth, display.lineSpace.clientWidth);
-          // Default to positioning above (if specified and possible); otherwise default to positioning below
+          
           if ((vert == 'above' || pos.bottom + node.offsetHeight > vspace) && pos.top > node.offsetHeight)
             { top = pos.top - node.offsetHeight; }
           else if (pos.bottom + node.offsetHeight <= vspace)
@@ -8526,7 +8530,7 @@
           { doc.sel.ranges[i].goalColumn = goals[i]; } }
       }),
 
-      // Find the word at the given position (as returned by coordsChar).
+      
       findWordAt: function(pos) {
         var doc = this.doc, line = getLine(doc, pos.line).text;
         var start = pos.ch, end = pos.ch;
@@ -8620,7 +8624,7 @@
       swapDoc: methodOp(function(doc) {
         var old = this.doc;
         old.cm = null;
-        // Cancel the current text selection if any (#5821)
+        
         if (this.state.selectingText) { this.state.selectingText(); }
         attachDoc(this, doc);
         clearCaches(this);
@@ -8653,15 +8657,15 @@
     };
   }
 
-  // Used for horizontal relative motion. Dir is -1 or 1 (left or
-  // right), unit can be "char", "column" (like char, but doesn't
-  // cross line boundaries), "word" (across next word), or "group" (to
-  // the start of next group of word or non-word-non-whitespace
-  // chars). The visually param controls whether, in right-to-left
-  // text, direction 1 means to move towards the next index in the
-  // string, or towards the character to the right of the current
-  // position. The resulting position will have a hitSide=true
-  // property if it reached the end of the document.
+  
+  
+  
+  
+  
+  
+  
+  
+  
   function findPosH(doc, pos, dir, unit, visually) {
     var oldPos = pos;
     var origDir = dir;
@@ -8719,9 +8723,9 @@
     return result
   }
 
-  // For relative vertical movement. Dir may be -1 or 1. Unit can be
-  // "page" or "line". The resulting position will have a hitSide=true
-  // property if it reached the end of the document.
+  
+  
+  
   function findPosV(cm, pos, dir, unit) {
     var doc = cm.doc, x = pos.left, y;
     if (unit == "page") {
@@ -8742,7 +8746,7 @@
     return target
   }
 
-  // CONTENTEDITABLE INPUT STYLE
+  
 
   var ContentEditableInput = function(cm) {
     this.cm = cm;
@@ -8762,7 +8766,7 @@
 
     on(div, "paste", function (e) {
       if (signalDOMEvent(cm, e) || handlePaste(e, cm)) { return }
-      // IE doesn't fire input events, so we schedule a read for the pasted content in this way
+      
       if (ie_version <= 11) { setTimeout(operation(cm, function () { return this$1.updateFromDOM(); }), 20); }
     });
 
@@ -8805,14 +8809,14 @@
       if (e.clipboardData) {
         e.clipboardData.clearData();
         var content = lastCopied.text.join("\n");
-        // iOS exposes the clipboard API, but seems to discard content inserted into it
+        
         e.clipboardData.setData("Text", content);
         if (e.clipboardData.getData("Text") == content) {
           e.preventDefault();
           return
         }
       }
-      // Old-fashioned briefly-focus-a-textarea hack
+      
       var kludge = hiddenTextarea(), te = kludge.firstChild;
       cm.display.lineSpace.insertBefore(kludge, cm.display.lineSpace.firstChild);
       te.value = lastCopied.text.join("\n");
@@ -8877,7 +8881,7 @@
 
     var old = sel.rangeCount && sel.getRangeAt(0), rng;
     try { rng = range(start.node, start.offset, end.offset, end.node); }
-    catch(e) {} // Our model of the DOM might be outdated, in which case the range we try to set can be impossible
+    catch(e) {} 
     if (rng) {
       if (!gecko && cm.state.focused) {
         sel.collapse(start.node, start.offset);
@@ -8961,12 +8965,12 @@
   ContentEditableInput.prototype.pollSelection = function () {
     if (this.readDOMTimeout != null || this.gracePeriod || !this.selectionChanged()) { return }
     var sel = this.getSelection(), cm = this.cm;
-    // On Android Chrome (version 56, at least), backspacing into an
-    // uneditable block element will put the cursor in that element,
-    // and then, because it's not editable, hide the virtual keyboard.
-    // Because Android doesn't allow us to actually detect backspace
-    // presses in a sane way, this code checks for when that happens
-    // and simulates a backspace press in this case.
+    
+    
+    
+    
+    
+    
     if (android && chrome && this.cm.display.gutterSpecs.length && isInGutter(sel.anchorNode)) {
       this.cm.triggerOnKeyDown({type: "keydown", keyCode: 8, preventDefault: Math.abs});
       this.blur();
@@ -9034,7 +9038,7 @@
     while (cutEnd < maxCutEnd &&
            newBot.charCodeAt(newBot.length - cutEnd - 1) == oldBot.charCodeAt(oldBot.length - cutEnd - 1))
       { ++cutEnd; }
-    // Try to move start of change to start of selection if ambiguous
+    
     if (newText.length == 1 && oldText.length == 1 && fromLine == from.line) {
       while (cutFront && cutFront > from.ch &&
              newBot.charCodeAt(newBot.length - cutEnd - 1) == oldBot.charCodeAt(oldBot.length - cutEnd - 1)) {
@@ -9243,7 +9247,7 @@
     var found = find(textNode, topNode, offset);
     if (found) { return badPos(found, bad) }
 
-    // FIXME this is all really shaky. might handle the few cases it needs to handle, but likely to cause problems
+    
     for (var after = topNode.nextSibling, dist = textNode ? textNode.nodeValue.length - offset : 0; after; after = after.nextSibling) {
       found = find(after, after.firstChild, 0);
       if (found)
@@ -9260,20 +9264,20 @@
     }
   }
 
-  // TEXTAREA INPUT STYLE
+  
 
   var TextareaInput = function(cm) {
     this.cm = cm;
-    // See input.poll and input.reset
+    
     this.prevInput = "";
 
-    // Flag that indicates whether we expect input to appear real soon
-    // now (after some event like 'keypress' or 'input') and are
-    // polling intensively.
+    
+    
+    
     this.pollingFast = false;
-    // Self-resetting timeout for the poller
+    
     this.polling = new Delayed();
-    // Used to work around IE issue with selection being forgotten when focus moves away from textarea
+    
     this.hasSelection = false;
     this.composing = null;
   };
@@ -9287,7 +9291,7 @@
 
     display.wrapper.insertBefore(this.wrapper, display.wrapper.firstChild);
 
-    // Needed to hide big blue blinking cursor on Mobile Safari (doesn't seem to work in iOS 8 anymore)
+    
     if (ios) { te.style.width = "0px"; }
 
     on(te, "input", function () {
@@ -9332,13 +9336,13 @@
         return
       }
 
-      // Pass the `paste` event to the textarea so it's handled by its event listener.
+      
       var event = new Event("paste");
       event.clipboardData = e.clipboardData;
       te.dispatchEvent(event);
     });
 
-    // Prevent normal selection in the editor (we handle our own)
+    
     on(display.lineSpace, "selectstart", function (e) {
       if (!eventInWidget(display, e)) { e_preventDefault(e); }
     });
@@ -9361,19 +9365,19 @@
   };
 
   TextareaInput.prototype.createField = function (_display) {
-    // Wraps and hides input textarea
+    
     this.wrapper = hiddenTextarea();
-    // The semihidden textarea that is focused when the editor is
-    // focused, and receives input.
+    
+    
     this.textarea = this.wrapper.firstChild;
   };
 
   TextareaInput.prototype.prepareSelection = function () {
-    // Redraw the selection and/or cursor
+    
     var cm = this.cm, display = cm.display, doc = cm.doc;
     var result = prepareSelection(cm);
 
-    // Move the hidden textarea near the cursor to prevent scrolling artifacts
+    
     if (cm.options.moveInputWithCursor) {
       var headPos = cursorCoords(cm, doc.sel.primary().head, "div");
       var wrapOff = display.wrapper.getBoundingClientRect(), lineOff = display.lineDiv.getBoundingClientRect();
@@ -9396,8 +9400,8 @@
     }
   };
 
-  // Reset the input to correspond to the selection (or to be empty,
-  // when not typing and nothing is selected)
+  
+  
   TextareaInput.prototype.reset = function (typing) {
     if (this.contextMenuPending || this.composing) { return }
     var cm = this.cm;
@@ -9420,7 +9424,7 @@
   TextareaInput.prototype.focus = function () {
     if (this.cm.options.readOnly != "nocursor" && (!mobile || activeElt() != this.textarea)) {
       try { this.textarea.focus(); }
-      catch (e) {} // IE8 will throw if the textarea is display: none or not in DOM
+      catch (e) {} 
     }
   };
 
@@ -9432,8 +9436,8 @@
 
   TextareaInput.prototype.receivedFocus = function () { this.slowPoll(); };
 
-  // Poll for input changes, using the normal rate of polling. This
-  // runs as long as the editor is focused.
+  
+  
   TextareaInput.prototype.slowPoll = function () {
       var this$1 = this;
 
@@ -9444,9 +9448,9 @@
     });
   };
 
-  // When an event has just come in that is likely to add or change
-  // something in the input textarea, we poll faster, to ensure that
-  // the change appears on the screen quickly.
+  
+  
+  
   TextareaInput.prototype.fastPoll = function () {
     var missed = false, input = this;
     input.pollingFast = true;
@@ -9458,31 +9462,31 @@
     input.polling.set(20, p);
   };
 
-  // Read input from the textarea, and update the document to match.
-  // When something is selected, it is present in the textarea, and
-  // selected (unless it is huge, in which case a placeholder is
-  // used). When nothing is selected, the cursor sits after previously
-  // seen text (can be empty), which is stored in prevInput (we must
-  // not reset the textarea when typing, because that breaks IME).
+  
+  
+  
+  
+  
+  
   TextareaInput.prototype.poll = function () {
       var this$1 = this;
 
     var cm = this.cm, input = this.textarea, prevInput = this.prevInput;
-    // Since this is called a *lot*, try to bail out as cheaply as
-    // possible when it is clear that nothing happened. hasSelection
-    // will be the case when there is a lot of text in the textarea,
-    // in which case reading its value would be expensive.
+    
+    
+    
+    
     if (this.contextMenuPending || !cm.state.focused ||
         (hasSelection(input) && !prevInput && !this.composing) ||
         cm.isReadOnly() || cm.options.disableInput || cm.state.keySeq)
       { return false }
 
     var text = input.value;
-    // If nothing changed, bail.
+    
     if (text == prevInput && !cm.somethingSelected()) { return false }
-    // Work around nonsensical selection resetting in IE9/10, and
-    // inexplicable appearance of private area unicode characters on
-    // some key combos in Mac (#2689).
+    
+    
+    
     if (ie && ie_version >= 9 && this.hasSelection === text ||
         mac && /[\uf700-\uf7ff]/.test(text)) {
       cm.display.input.reset();
@@ -9494,7 +9498,7 @@
       if (first == 0x200b && !prevInput) { prevInput = "\u200b"; }
       if (first == 0x21da) { this.reset(); return this.cm.execCommand("undo") }
     }
-    // Find the part of the input that is actually new
+    
     var same = 0, l = Math.min(prevInput.length, text.length);
     while (same < l && prevInput.charCodeAt(same) == text.charCodeAt(same)) { ++same; }
 
@@ -9502,7 +9506,7 @@
       applyTextInput(cm, text.slice(same), prevInput.length - same,
                      null, this$1.composing ? "*compose" : null);
 
-      // Don't leave long text in the textarea, since it makes further polling slow
+      
       if (text.length > 1000 || text.indexOf("\n") > -1) { input.value = this$1.prevInput = ""; }
       else { this$1.prevInput = text; }
 
@@ -9528,10 +9532,10 @@
     var input = this, cm = input.cm, display = cm.display, te = input.textarea;
     if (input.contextMenuPending) { input.contextMenuPending(); }
     var pos = posFromMouse(cm, e), scrollPos = display.scroller.scrollTop;
-    if (!pos || presto) { return } // Opera is difficult.
+    if (!pos || presto) { return } 
 
-    // Reset the current text selection only if the click is done outside of the selection
-    // and 'resetSelectionOnContextMenu' option is true.
+    
+    
     var reset = cm.options.resetSelectionOnContextMenu;
     if (reset && cm.doc.sel.contains(pos) == -1)
       { operation(cm, setSelection)(cm.doc, simpleSelection(pos), sel_dontScroll); }
@@ -9541,29 +9545,29 @@
     input.wrapper.style.cssText = "position: static";
     te.style.cssText = "position: absolute; width: 30px; height: 30px;\n      top: " + (e.clientY - wrapperBox.top - 5) + "px; left: " + (e.clientX - wrapperBox.left - 5) + "px;\n      z-index: 1000; background: " + (ie ? "rgba(255, 255, 255, .05)" : "transparent") + ";\n      outline: none; border-width: 0; outline: none; overflow: hidden; opacity: .05; filter: alpha(opacity=5);";
     var oldScrollY;
-    if (webkit) { oldScrollY = window.scrollY; } // Work around Chrome issue (#2712)
+    if (webkit) { oldScrollY = window.scrollY; } 
     display.input.focus();
     if (webkit) { window.scrollTo(null, oldScrollY); }
     display.input.reset();
-    // Adds "Select all" to context menu in FF
+    
     if (!cm.somethingSelected()) { te.value = input.prevInput = " "; }
     input.contextMenuPending = rehide;
     display.selForContextMenu = cm.doc.sel;
     clearTimeout(display.detectingSelectAll);
 
-    // Select-all will be greyed out if there's nothing to select, so
-    // this adds a zero-width space so that we can later check whether
-    // it got selected.
+    
+    
+    
     function prepareSelectAllHack() {
       if (te.selectionStart != null) {
         var selected = cm.somethingSelected();
         var extval = "\u200b" + (selected ? te.value : "");
-        te.value = "\u21da"; // Used to catch context-menu undo
+        te.value = "\u21da"; 
         te.value = extval;
         input.prevInput = selected ? "" : "\u200b";
         te.selectionStart = 1; te.selectionEnd = extval.length;
-        // Re-set this, in case some other handler touched the
-        // selection in the meantime.
+        
+        
         display.selForContextMenu = cm.doc.sel;
       }
     }
@@ -9574,7 +9578,7 @@
       te.style.cssText = oldCSS;
       if (ie && ie_version < 9) { display.scrollbars.setScrollTop(display.scroller.scrollTop = scrollPos); }
 
-      // Try to detect the user choosing select-all
+      
       if (te.selectionStart != null) {
         if (!ie || (ie && ie_version < 9)) { prepareSelectAllHack(); }
         var i = 0, poll = function () {
@@ -9621,8 +9625,8 @@
       { options.tabindex = textarea.tabIndex; }
     if (!options.placeholder && textarea.placeholder)
       { options.placeholder = textarea.placeholder; }
-    // Set autofocus to true if this textarea is focused, or if it has
-    // autofocus and no other element is focused.
+    
+    
     if (options.autofocus == null) {
       var hasFocus = activeElt();
       options.autofocus = hasFocus == textarea ||
@@ -9634,7 +9638,7 @@
     var realSubmit;
     if (textarea.form) {
       on(textarea.form, "submit", save);
-      // Deplorable hack to make the submit method do the right thing.
+      
       if (!options.leaveSubmitMethodAlone) {
         var form = textarea.form;
         realSubmit = form.submit;
@@ -9653,7 +9657,7 @@
       cm.save = save;
       cm.getTextArea = function () { return textarea; };
       cm.toTextArea = function () {
-        cm.toTextArea = isNaN; // Prevent this from being ran twice
+        cm.toTextArea = isNaN; 
         save();
         textarea.parentNode.removeChild(cm.getWrapperElement());
         textarea.style.display = "";
@@ -9715,13 +9719,13 @@
     CodeMirror.keyNames = keyNames;
   }
 
-  // EDITOR CONSTRUCTOR
+  
 
   defineOptions(CodeMirror);
 
   addEditorMethods(CodeMirror);
 
-  // Set up methods on CodeMirror's prototype to redirect to the editor's document.
+  
   var dontDelegate = "iter insert remove copy getEditor constructor".split(" ");
   for (var prop in Doc.prototype) { if (Doc.prototype.hasOwnProperty(prop) && indexOf(dontDelegate, prop) < 0)
     { CodeMirror.prototype[prop] = (function(method) {
@@ -9731,21 +9735,21 @@
   eventMixin(Doc);
   CodeMirror.inputStyles = {"textarea": TextareaInput, "contenteditable": ContentEditableInput};
 
-  // Extra arguments are stored as the mode's dependencies, which is
-  // used by (legacy) mechanisms like loadmode.js to automatically
-  // load a mode. (Preferred mechanism is the require/define calls.)
-  CodeMirror.defineMode = function(name/*, mode, …*/) {
+  
+  
+  
+  CodeMirror.defineMode = function(name ) {
     if (!CodeMirror.defaults.mode && name != "null") { CodeMirror.defaults.mode = name; }
     defineMode.apply(this, arguments);
   };
 
   CodeMirror.defineMIME = defineMIME;
 
-  // Minimal default mode.
+  
   CodeMirror.defineMode("null", function () { return ({token: function (stream) { return stream.skipToEnd(); }}); });
   CodeMirror.defineMIME("text/plain", "null");
 
-  // EXTENSIONS
+  
 
   CodeMirror.defineExtension = function (name, func) {
     CodeMirror.prototype[name] = func;

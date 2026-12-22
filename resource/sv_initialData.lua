@@ -1,10 +1,14 @@
---[[ Helper Functions ]] --
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 local function logError(x)
     txPrint("^1" .. x)
 end
 
 
---[[ Initial Data Cache ]] --
+
 local CLEANUP_INTERVAL = 60 * 1000
 local MAX_AGE = 5 * 60 * 1000
 local initialDataCache = {}
@@ -35,7 +39,7 @@ CreateThread(function()
 end)
 
 
---[[ Handle Commands/Events ]] --
+
 local function useInitData(data)
     if not data then return end
     if data.pendingWarn ~= nil then
@@ -44,21 +48,21 @@ local function useInitData(data)
             reason = data.pendingWarn.reason,
             actionId = data.pendingWarn.actionId,
             targetNetId = data.pendingWarn.targetNetId,
-            targetIds = data.pendingWarn.targetIds, --not used
+            targetIds = data.pendingWarn.targetIds,
             targetName = data.pendingWarn.targetName,
         }, false)
     end
 end
 
 RegisterCommand('txaInitialData', function(source, args)
-    -- sanity check
+
     if type(args[1]) ~= 'string' then
         return logError('Invalid arguments for txaEvent')
     end
-    -- prevent execution from admins or resources
+
     if source ~= 0 or GetInvokingResource() ~= nil then return end
 
-    -- processing event
+
     local initialData = json.decode(unDeQuote(args[1]))
     if not initialData or type(initialData.netId) ~= 'number' then
         return logError('Invalid arguments for txaEvent: ' .. args[1])
@@ -67,9 +71,9 @@ RegisterCommand('txaInitialData', function(source, args)
     CancelEvent()
 end, true)
 
---- FIXME: This is triggered when player starts walking, but in the future change so the pendingWarn 
---- is sent when react loads and stored locally, to show when player starts walking, without the need
---- for this event at all.
+
+
+
 RegisterNetEvent('txsv:startedWalking', function()
     useInitData(popData(tonumber(source)))
 end)

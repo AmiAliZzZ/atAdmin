@@ -1,12 +1,16 @@
+<%#
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+%>
 <%- await include('parts/header.ejs', locals) %>
 
 
 <style>
     .pre-log-content {
-        height: calc(100vh - 270px); /* -251px */
+        height: calc(100vh - 270px);  
         margin-bottom: 0;
         font-size: 100%;
-        /* word-break: break-all; */
+         
     }
 
     .nui-height {
@@ -31,7 +35,7 @@
         cursor: pointer;
     }
     .e-src-player:hover{
-        /* color: var(--warning); */
+         
         color: var(--light);
         background-color: var(--dark);
     }
@@ -92,7 +96,7 @@
                     <button type="button" id="clearConsole" class="btn btn-at btn-sm mb-2">
                         Clear Console
                     </button>
-                    <!-- TODO: add modal -->
+                    
                     <button type="button" id="showLogsModalBtn" class="btn btn-at btn-sm mb-2 d-none">
                         Download Log
                     </button>
@@ -259,15 +263,7 @@
                         </div>
                     </div>
                 </div>
-                <!-- <div class="form-group row mb-1">
-                    <label class="col-sm-8 col-form-label">Other Events</label>
-                    <div class="col-sm-4">
-                        <label class="c-switch c-switch-sm c-switch-label c-switch-pill c-switch-success fix-pill-form">
-                            <input class="c-switch-input e-filter-sw" type="checkbox" checked data-e-type="other">
-                            <span class="c-switch-slider" data-checked="On" data-unchecked="Off"></span>
-                        </label>
-                    </div>
-                </div> -->
+                
 
             </div>
         </div>
@@ -290,7 +286,7 @@
 
 <script>
     (function () {
-        //============================================== Moved from main.js
+        
         function showPlayerByMutexNetid(mutexNetid) {
             const [mutex, netid] = mutexNetid.split(/[_#]/, 2);
             return window.parent.postMessage({ type: 'openPlayerModal', ref: { mutex, netid } });
@@ -315,7 +311,7 @@
             return socket;
         }
 
-        //============================================== Preparing variables
+        
         const autoScrollBtn = document.getElementById("autoScrollBtn");
         const logContainer = document.getElementById("logContainer");
         const modeLabel = document.getElementById("modeLabel");
@@ -333,7 +329,7 @@
         const logContainerSpinner = `<div style="height: 90%;" class="d-flex"><div style="margin: auto;">${SPINNER_HTML}</div></div>`;
 
 
-        //============================================== Responsivity stuff
+        
         const mql = window.matchMedia('(max-width: 992px)');
         const targetEl = document.getElementById('filter-control-container');
         if (mql.matches) {
@@ -348,7 +344,7 @@
             if (targetEl.classList.contains('collapse')) targetEl.classList.remove('collapse');
         })
 
-        //============================================== Socket Stuff
+        
         pageSocket.on('error', (error) => {
             console.log('Page Socket.IO', error)
         });
@@ -361,7 +357,7 @@
         });
         pageSocket.on('logData', processLog);
 
-        //============================================== Mode selection
+        
         function goLive() {
             logContainer.innerHTML = logContainerSpinner;
             modeLabel.classList.remove('text-warning');
@@ -389,7 +385,7 @@
             viewOlderBtn.disabled = false;
             viewNewerBtn.disabled = false;
 
-            //Get log from API
+            
             txAdminAPI({
                 type: 'GET',
                 url: `/serverLog/partial?dir=${direction}&ref=${ref}`,
@@ -400,7 +396,7 @@
                         logContainer.innerHTML = 'Failed to load log. Please refresh the page and try again.';
                         return;
                     }
-                    //FIXME: reorganize this mess
+                    
                     if(data.boundry){
                         if(direction === 'older'){
                             if(!data.log.length){
@@ -416,7 +412,7 @@
                     }
                     processLog(data.log);
 
-                    // TODO: da até pra depois do processLog() adicionar um <a> pra ir older ou newer
+                    
                 },
                 error: function (xmlhttprequest, textstatus, message) {
                     logContainer.innerHTML = 'Failed to load log. Please refresh the page and try again.';
@@ -424,11 +420,11 @@
             });
         }
 
-        // TODO: check if search string then do goLive() or goHistory()
+        
         goLive();
         
 
-        //============================================== Handling filters
+        
         if(typeof window.localStorage.eventFilters !== 'undefined'){
             try {
                 const fromStorage = JSON.parse(window.localStorage.eventFilters);
@@ -475,7 +471,7 @@
         }
 
 
-        //============================================== AutoScroll Things
+        
         const scrollBottom = () => {
             if (autoScroll) logContainer.scrollTop = logContainer.scrollHeight;
         }
@@ -506,7 +502,7 @@
         });
 
 
-        //============================================== Buttons
+        
         document.getElementById("viewOlderBtn").addEventListener("click", function () {
             goHistory('older');
         });
@@ -517,20 +513,20 @@
             logContainer.innerHTML = "";
         });
         document.getElementById("showLogsModalBtn").addEventListener("click", function () {
-            //TODO: add modal stuff
+            
         });
 
 
-        //============================================== Log processor
+        
         function processLog(events) {
             console.log(`Events: ${events.length}`);
             const showTypes = getShowTypes();
-            //For every new entry
+            
             for (let i = 0; i < events.length; i++) {
                 const event = events[i];
                 logEndTs = event.ts;
 
-                //Line
+                
                 const lineElement = document.createElement('div');
                 lineElement.dataset.eTs = event.ts;
                 lineElement.dataset.eType = event.type;
@@ -538,14 +534,14 @@
                     lineElement.classList.add('d-none');
                 }
 
-                //Time
+                
                 const localeTime = new Date(event.ts).toLocaleTimeString(window.navigator.language, eventTimeOptions);
                 const timeNode = document.createElement('span');
                 timeNode.textContent = `[${localeTime}]`;
                 timeNode.classList.add('text-muted');
                 lineElement.appendChild(timeNode);
 
-                //Source
+                
                 const sourceNode = document.createElement('strong');
                 sourceNode.classList.add('e-src');
                 if(event.src.id){
@@ -558,25 +554,25 @@
                 }
                 lineElement.appendChild(sourceNode);
 
-                //Message
+                
                 const msgNode = document.createTextNode(event.msg);
                 lineElement.appendChild(msgNode);
                 
-                //Appending & capping log
+                
                 logContainer.appendChild(lineElement)
                 if(logContainer.childNodes.length > MAX_HISTORY_SIZE){
                     logContainer.removeChild(logContainer.childNodes[0])
                 }
             }
 
-            //Process times
+            
             logStartTs = parseInt(logContainer.childNodes[0].dataset.eTs);
             const logStartDate = new Date(logStartTs);
             const logEndDate = new Date(logEndTs);
             histLogStart.textContent = logStartDate.toLocaleString(window.navigator.language, frameTimeOptions);
             histLogEnd.textContent = logEndDate.toLocaleString(window.navigator.language, frameTimeOptions);
 
-            //AutoScroll
+            
             scrollBottom();
         }
     })();

@@ -1,13 +1,17 @@
--- atAdmin Database Status (server)
--- Prints the database connection status at the end of the console:
---   green  = connected,   red = problem (with the reason)
--- Console command:  dbstatus   (re-checks now)
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
+
+
+
 if not TX_SERVER_MODE then return end
 
 local GREEN, RED, YELLOW, RESET = '^2', '^1', '^3', '^7'
-local lastState = nil -- true / false / nil (unknown)
+local lastState = nil
 
--- describe the target from the convar WITHOUT the password
+
 local function describe()
     local cs = GetConvar('mysql_connection_string', '')
     if cs == '' then return 'mysql_connection_string is not set in server.cfg' end
@@ -31,7 +35,7 @@ local function printFail(reason)
     print(('%s[Database] Check: DB server running on that host/port, user + password in mysql_connection_string, and "ensure oxmysql" before your scripts.%s'):format(YELLOW, RESET))
 end
 
--- one real end-to-end test through oxmysql: cb(ok, errorText)
+
 local function check(cb)
     local state = GetResourceState('oxmysql')
     if state ~= 'started' then
@@ -54,7 +58,7 @@ local function check(cb)
     end)
 end
 
--- test with a few retries (oxmysql may still be connecting while the server boots)
+
 local function checkWithRetry(attempts, cb)
     local n = 0
     local function try()
@@ -73,17 +77,17 @@ local function report(ok, err)
 end
 
 CreateThread(function()
-    -- wait for oxmysql (max 60s) so we do not report too early
+
     local waited = 0
     while GetResourceState('oxmysql') ~= 'started' and waited < 60000 do Wait(500) waited = waited + 500 end
 
     checkWithRetry(4, report)
 
-    -- final summary near the end of the boot output, so it is the last thing you see
+
     Wait(15000)
     checkWithRetry(1, report)
 
-    -- watchdog: print only when the state changes (connected <-> not connected)
+
     while true do
         Wait(30000)
         checkWithRetry(1, function(ok, err)
@@ -93,6 +97,6 @@ CreateThread(function()
 end)
 
 RegisterCommand('dbstatus', function(src)
-    if src ~= 0 then return end -- console only
+    if src ~= 0 then return end
     checkWithRetry(1, report)
 end, true)

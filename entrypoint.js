@@ -1,8 +1,12 @@
-//NOTE: Due to fxs's node, declaring ANY variable in this file will pollute
-// the global scope, and it will NOT show in `Object.keys(global)`!
-// Hence why I'm doing some data juggling and duplicated function calls.
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
 
-//Check if running inside FXServer
+
+
+
+
 try {
     if (!IsDuplicityVersion()) throw new Error();
 } catch (error) {
@@ -10,7 +14,7 @@ try {
     process.exit(999);
 }
 
-//Checking monitor mode and starting
+
 try {
     if (GetConvar('monitorMode', 'false') == 'true') {
         require('./core/index.js');
@@ -18,7 +22,7 @@ try {
         require('./resource/sv_reportHeap.js');
     }
 } catch (error) {
-    //Prevent any async console.log messing with the output
+    
     process.stdout.write([
         'e'.repeat(80),
         `Resource load error: ${error.message}`,

@@ -1,20 +1,24 @@
--- Prevent running if menu is disabled
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_MENU_ENABLED then return end
 
--- =============================================
---  Troll action logic from the player modal is located here (callbacks, events)
--- =============================================
+
+
+
 
 local EFFECT_TIME_MS = GetConvarInt('txAdmin-menuDrunkDuration', 30)*1000
 local DRUNK_ANIM_SET = "move_m@drunk@verydrunk"
 
 local DRUNK_DRIVING_EFFECTS = {
-    1, -- brake
-    7, --turn left + accelerate
-    8, -- turn right + accelerate
-    23, -- accelerate
-    4, -- turn left 90 + braking
-    5, -- turn right 90 + braking
+    1,
+    7,
+    8,
+    23,
+    4,
+    5,
 }
 
 local function getRandomDrunkCarTask()
@@ -22,7 +26,7 @@ local function getRandomDrunkCarTask()
     return DRUNK_DRIVING_EFFECTS[math.random(#DRUNK_DRIVING_EFFECTS)]
 end
 
--- NOTE: We might want to check if a player already has an effect
+
 local function drunkThreadFivem()
     local playerPed = PlayerPedId()
     local isDrunk = true
@@ -66,15 +70,15 @@ local REDM_DRUNK_FX = 'PlayerDrunkAberdeen'
 local function drunkThreadRedm()
     debugPrint('Starting drunk effect')
     AnimpostfxPlay(REDM_DRUNK_FX)
-    Citizen.InvokeNative(0x406CCF555B04FAD3, PlayerPedId(), 1, 1.0) --SetPedDrunkness
+    Citizen.InvokeNative(0x406CCF555B04FAD3, PlayerPedId(), 1, 1.0)
     Wait(EFFECT_TIME_MS)
     debugPrint('Cleaning up drunk effect')
     AnimpostfxStop(REDM_DRUNK_FX)
-    Citizen.InvokeNative(0x406CCF555B04FAD3, PlayerPedId(), 1, 0.0) --SetPedDrunkness
+    Citizen.InvokeNative(0x406CCF555B04FAD3, PlayerPedId(), 1, 0.0)
 end
 
 
---[[ Wild Attack command ]]
+ 
 local attackAnimals
 if IS_FIVEM then
     attackAnimals = {
@@ -93,29 +97,29 @@ local animalGroupHash = GetHashKey("Animal")
 local playerGroupHash = GetHashKey("PLAYER")
 
 local function startWildAttack()
-    -- Consts
+
     local playerPed = PlayerPedId()
     local animalHash = attackAnimals[math.random(#attackAnimals)]
     local coordsBehindPlayer = GetOffsetFromEntityInWorldCoords(playerPed, 100, -15.0, 0)
     local playerHeading = GetEntityHeading(playerPed)
     local belowGround, groundZ, vec3OnFloor = GetGroundZAndNormalFor_3dCoord(coordsBehindPlayer.x, coordsBehindPlayer.y, coordsBehindPlayer.z)
 
-    -- Requesting model
+
     RequestModel(animalHash)
     while not HasModelLoaded(animalHash) do
         Wait(15)
     end
 
-    -- Creating Animal
+
     local animalPed
     if IS_FIVEM then
         animalPed = CreatePed(1, animalHash, coordsBehindPlayer.x, coordsBehindPlayer.y, groundZ, playerHeading, true, false)
     else
         animalPed = CreatePed(animalHash, coordsBehindPlayer.x, coordsBehindPlayer.y, groundZ, playerHeading, true, false)
-        Citizen.InvokeNative(0x77FF8D35EEC6BBC4, animalPed, 1, 0) --EquipMetaPedOutfitPreset
+        Citizen.InvokeNative(0x77FF8D35EEC6BBC4, animalPed, 1, 0)
     end
 
-    -- setting player as enemy
+
     SetPedFleeAttributes(animalPed, 0, 0)
     SetPedRelationshipGroupHash(animalPed, animalGroupHash)
     TaskSetBlockingOfNonTemporaryEvents(animalPed, true)
@@ -126,10 +130,10 @@ local function startWildAttack()
     SetRelationshipBetweenGroups(5, playerGroupHash, animalGroupHash)
     SetModelAsNoLongerNeeded(animalHash)
 end
--- RegisterCommand('atk', startWildAttack)
 
 
---[[ Net Events ]]
+
+ 
 RegisterNetEvent('txcl:setDrunk', function()
     if IS_FIVEM then
         drunkThreadFivem()
@@ -149,7 +153,7 @@ RegisterNetEvent('txcl:wildAttack', function()
 end)
 
 
---[[ NUI Callbacks ]]
+ 
 RegisterSecureNuiCallback('drunkEffectPlayer', function(data, cb)
     TriggerServerEvent('txsv:req:troll:setDrunk', tonumber(data.id))
     cb({})

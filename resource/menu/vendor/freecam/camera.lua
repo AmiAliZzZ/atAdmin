@@ -1,3 +1,7 @@
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
 local floor = math.floor
 local vector3 = vector3
 local SetCamRot = SetCamRot
@@ -19,7 +23,7 @@ local _internal_vecX = nil
 local _internal_vecY = nil
 local _internal_vecZ = nil
 
---------------------------------------------------------------------------------
+
 
 function GetInitialCameraPosition()
   if _G.CAMERA_SETTINGS.KEEP_POSITION and _internal_pos then
@@ -38,7 +42,7 @@ function GetInitialCameraRotation()
   return vector3(rot.x, 0.0, rot.z)
 end
 
---------------------------------------------------------------------------------
+
 
 function IsFreecamFrozen()
   return _internal_isFrozen
@@ -48,18 +52,18 @@ function SetFreecamFrozen(frozen)
   _internal_isFrozen = (frozen == true)
 end
 
---------------------------------------------------------------------------------
+
 
 function GetFreecamPosition()
   return _internal_pos
 end
 
--- NOTE: if ever removing the SetEntityCoords and doing just camera, need to load interiors somwhow
--- in this case, do something like https://github.com/tabarra/txAdmin/pull/789
+
+
 function SetFreecamPosition(x, y, z)
   local pos = vector3(x, y, z)
-  -- local int = GetInteriorAtCoords(pos)
-  -- LoadInterior(int)
+
+
   SetFocusPosAndVel(x, y, z, 0.0, 0.0, 0.0)
   SetCamCoord(_internal_camera, x, y, z)
   if IS_FIVEM then
@@ -69,7 +73,7 @@ function SetFreecamPosition(x, y, z)
   _internal_pos = pos
 end
 
---------------------------------------------------------------------------------
+
 
 function GetFreecamRotation()
   return _internal_rot
@@ -90,7 +94,7 @@ function SetFreecamRotation(x, y, z)
   _internal_vecZ = vecZ
 end
 
---------------------------------------------------------------------------------
+
 
 function GetFreecamFov()
   return _internal_fov
@@ -102,7 +106,7 @@ function SetFreecamFov(fov)
   _internal_fov = fov
 end
 
---------------------------------------------------------------------------------
+
 
 function GetFreecamMatrix()
   return _internal_vecX,
@@ -116,7 +120,7 @@ function GetFreecamTarget(distance)
   return target
 end
 
---------------------------------------------------------------------------------
+
 
 function IsFreecamActive()
   return IsCamActive(_internal_camera) == 1

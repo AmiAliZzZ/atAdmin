@@ -1,12 +1,16 @@
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
 // CodeMirror, copyright (c) by Marijn Haverbeke and others
-// Distributed under an MIT license: https://codemirror.net/5/LICENSE
+
 
 (function (mod) {
-    if (typeof exports == "object" && typeof module == "object") // CommonJS
+    if (typeof exports == "object" && typeof module == "object") 
         mod(require("../../lib/codemirror"));
-    else if (typeof define == "function" && define.amd) // AMD
+    else if (typeof define == "function" && define.amd) 
         define(["../../lib/codemirror"], mod);
-    else // Plain browser env
+    else 
         mod(CodeMirror);
 })(function (CodeMirror) {
     "use strict";
@@ -44,7 +48,7 @@
         }
     });
 
-    // Rough heuristic to try and detect lines that are part of multi-line string
+    
     function probablyInsideString(cm, pos, line) {
         return /\bstring\b/.test(cm.getTokenTypeAt(Pos(pos.line, 0))) && !/^[\'\"\`]/.test(line);
     }
@@ -139,7 +143,7 @@
         var self = this, mode = getMode(self, from);
         var end = Math.min(to.ch != 0 || to.line == from.line ? to.line : to.line - 1, self.lastLine()), start = Math.min(from.line, end);
 
-        // Try finding line comments
+        
         var lineString = options.lineComment || mode.lineComment, lines = [];
         var pad = options.padding == null ? " " : options.padding, didSomething;
         lineComment: {
@@ -165,7 +169,7 @@
             if (didSomething) return true;
         }
 
-        // Try block comments
+        
         var startString = options.blockCommentStart || mode.blockCommentStart;
         var endString = options.blockCommentEnd || mode.blockCommentEnd;
         if (!startString || !endString) return false;
@@ -181,12 +185,12 @@
             self.getRange(insideStart, insideEnd, "\n").indexOf(endString) > -1)
             return false;
 
-        // Avoid killing block comments completely outside the selection.
-        // Positions of the last startString before the start of the selection, and the first endString after it.
+        
+        
         var lastStart = startLine.lastIndexOf(startString, from.ch);
         var firstEnd = lastStart == -1 ? -1 : startLine.slice(0, from.ch).indexOf(endString, lastStart + startString.length);
         if (lastStart != -1 && firstEnd != -1 && firstEnd + endString.length != from.ch) return false;
-        // Positions of the first endString after the end of the selection, and the last startString before it.
+        
         firstEnd = endLine.indexOf(endString, to.ch);
         var almostLastStart = endLine.slice(to.ch).lastIndexOf(startString, firstEnd - to.ch);
         lastStart = (firstEnd == -1 || almostLastStart == -1) ? -1 : to.ch + almostLastStart;

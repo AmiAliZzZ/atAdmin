@@ -1,22 +1,26 @@
--- Prevent running if menu is disabled
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_MENU_ENABLED then return end
 
--- =============================================
---  Logic to create scaleform/prompt instructions
--- =============================================
 
--- Variables
+
+
+
+
 local redmGroupCounter = 0;
 
---- Generates a prompt group for instructional buttons
----@param keysTable table
----@return table {groupId, prompts}
+
+
+
 function makeRedmInstructionalGroup(keysTable)
     redmGroupCounter = redmGroupCounter + 1
     local groupId = 40120 + redmGroupCounter
     local prompts = {}
 
-    --NOTE: ordering doesn't seem to work in prompts
+
     for _, keyData in pairs(keysTable) do
         local prompt = PromptRegisterBegin()
         PromptSetText(prompt, CreateVarString(10, 'LITERAL_STRING', keyData[1]))
@@ -34,9 +38,9 @@ function makeRedmInstructionalGroup(keysTable)
     }
 end
 
---- Generates a instructional scaleform
----@param keysTable table
----@return integer scaleform
+
+
+
 function makeFivemInstructionalScaleform(keysTable)
     local scaleform = RequestScaleformMovie("instructional_buttons")
     while not HasScaleformMovieLoaded(scaleform) do
@@ -74,12 +78,12 @@ function makeFivemInstructionalScaleform(keysTable)
     return scaleform
 end
 
--- NOTE: previously for spectate we used to use keymappings where we
--- would then map a key to a command (ex `txAdmin:menu:specNextPlayer`)
--- and when calling `ScaleformMovieMethodAddParamPlayerNameString()` we would
--- generate the JOAAT hash of the command name and pass to the function above
--- in this format: `~INPUT_698AE6AF~`.
--- Stopped using keymappings on spectate due to lack of support in RedM
 
--- NOTE: online JOAAT will not work, need to use the implementation
--- found in fivem/ext/sdk/resources/sdk-root/shell/src/utils/joaat.ts
+
+
+
+
+
+
+
+

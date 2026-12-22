@@ -1,21 +1,25 @@
--- =============================================
---  This file is for base menu functionality (admin status,
---  visibility, keybinds, focus callbacks's, threads, etc)
--- =============================================
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
 
--- Global Variables
--- TODO: they should be upper case
+
+
+
+
+
+
 menuIsAccessible = false
 isMenuVisible = false
 tsLastMenuClose = 0
 menuPermissions = {}
 lastTpCoords = false;
 
--- Locals
+
 local noMenuReason = 'unknown reason'
 local awaitingReauth = false
 
---- Logic to displaying the menu auth rejected snackbar
+
 local function displayAuthRejectedError()
   if noMenuReason == 'nui_admin_not_found' then
     sendSnackbarMessage('error', 'nui_menu.misc.menu_not_admin', true)
@@ -24,7 +28,7 @@ local function displayAuthRejectedError()
   end
 end
 
---- Tests for menu accessibility and displays error snackbar if needed
+
 local function checkMenuAccessible()
   if not TX_MENU_ENABLED then
     sendSnackbarMessage('error', 'nui_menu.misc.not_enabled', true)
@@ -39,14 +43,14 @@ local function checkMenuAccessible()
 end
 
 
--- Register txAdmin command
+
 local function txadmin(_, args)
   if not checkMenuAccessible() then return end
 
-  -- Make visible
+
   toggleMenuVisibility()
 
-  -- Shortcut to open a specific players profile
+
   if isMenuVisible and #args >= 1 then
     local targetPlayer = table.concat(args, ' ')
     sendMenuMessage('openPlayerModal', targetPlayer)
@@ -63,8 +67,8 @@ RegisterCommand('txAdmin:menu:openPlayersPage', function()
 end)
 
 
--- This needs to run even when menu is disabled so the ServerCtx
--- is updated for react, needed by the Warn page
+
+
 RegisterSecureNuiCallback('reactLoaded', function(_, cb)
   debugPrint("React loaded, requesting ServerCtx.")
 
@@ -82,24 +86,24 @@ RegisterSecureNuiCallback('reactLoaded', function(_, cb)
 end)
 
 
--- =============================================
---  The rest of the file will only run if menu is enabled
--- =============================================
 
--- Prevent running if menu is disabled
+
+
+
+
 if not TX_MENU_ENABLED then return end
 
--- Checking with server if we are an admin
+
 TriggerServerEvent('txsv:checkIfAdmin')
 
--- Triggered as callback of txsv:checkIfAdmin
+
 RegisterNetEvent('txcl:setAdmin', function(username, perms, rejectReason)
   if type(perms) == 'table' then
     debugPrint("^2[AUTH] logged in as '" .. username .. "' with perms: " .. json.encode(perms or "nil"))
     menuIsAccessible = true
     menuPermissions = perms
     if IS_FIVEM then
-      --NOTE: appending # to the desc so the sorting shows it at the top
+
       RegisterKeyMapping('txadmin', 'Open Main Page', 'KEYBOARD', '')
       RegisterKeyMapping('txAdmin:menu:openPlayersPage', 'Open Players page', 'KEYBOARD', '')
       RegisterKeyMapping('txAdmin:menu:clearArea', 'Clear Area', 'KEYBOARD', '')
@@ -128,8 +132,8 @@ RegisterNetEvent('txcl:setAdmin', function(username, perms, rejectReason)
 end)
 
 
---[[ Debug Events / Commands ]]
--- Command/event to trigger a authentication attempt
+ 
+
 local function retryAuthentication()
   debugPrint("^5[AUTH] Retrying menu authentication.")
   menuIsAccessible = false
@@ -145,8 +149,8 @@ RegisterCommand('txAdmin-reauth', function()
 end)
 
 
--- Register chat suggestions
--- txAdmin starts before the chat resource, so we need to wait a bit
+
+
 CreateThread(function()
   Wait(1000)
   TriggerEvent(
@@ -163,18 +167,18 @@ CreateThread(function()
 end)
 
 
--- Will toggle debug logging
+
 RegisterNetEvent('txcl:setDebugMode', function(enabled)
   TX_DEBUG_MODE = enabled
   sendMenuMessage('setDebugMode', TX_DEBUG_MODE)
 end)
 
 
---[[ NUI Callbacks ]]
--- Triggered whenever we require full focus, cursor and keyboard
+ 
+
 RegisterSecureNuiCallback('focusInputs', function(shouldFocus, cb)
   debugPrint('NUI Focus + Keep Input ' .. tostring(shouldFocus))
-  -- Will prevent mouse focus on initial menu mount as the useEffect emits there
+
   if not isMenuVisible then
     return
   end
@@ -184,7 +188,7 @@ RegisterSecureNuiCallback('focusInputs', function(shouldFocus, cb)
 end)
 
 
--- When the escape key is pressed in menu
+
 RegisterSecureNuiCallback('closeMenu', function(_, cb)
   isMenuVisible = false
   tsLastMenuClose = GetGameTimer()
@@ -196,13 +200,13 @@ RegisterSecureNuiCallback('closeMenu', function(_, cb)
 end)
 
 
--- Audio play callback
+
 RegisterSecureNuiCallback('playSound', function(sound, cb)
   playLibrarySound(sound)
   cb({})
 end)
 
--- Heals local player
+
 RegisterNetEvent('txcl:heal', function()
   debugPrint('Received heal event, healing to full')
   local ped = PlayerPedId()
@@ -216,13 +220,13 @@ RegisterNetEvent('txcl:heal', function()
   ClearPedBloodDamage(ped)
   RestorePlayerStamina(PlayerId(), 100.0)
   if IS_REDM then
-    Citizen.InvokeNative(0xC6258F41D86676E0, ped, 0, 100) -- SetAttributeCoreValue
-    Citizen.InvokeNative(0xC6258F41D86676E0, ped, 1, 100) -- SetAttributeCoreValue
-    Citizen.InvokeNative(0xC6258F41D86676E0, ped, 2, 100) -- SetAttributeCoreValue
+    Citizen.InvokeNative(0xC6258F41D86676E0, ped, 0, 100)
+    Citizen.InvokeNative(0xC6258F41D86676E0, ped, 1, 100)
+    Citizen.InvokeNative(0xC6258F41D86676E0, ped, 2, 100)
   end
 end)
 
--- Tell the user he is an admin and that /tx is available
+
 AddEventHandler('playerSpawned', function()
   Wait(15000)
   if menuIsAccessible then

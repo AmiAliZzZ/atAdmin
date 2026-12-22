@@ -1,12 +1,16 @@
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
 // CodeMirror, copyright (c) by Marijn Haverbeke and others
-// Distributed under an MIT license: https://codemirror.net/5/LICENSE
+
 
 (function (mod) {
-    if (typeof exports == "object" && typeof module == "object") // CommonJS
+    if (typeof exports == "object" && typeof module == "object") 
         mod(require("../../lib/codemirror"));
-    else if (typeof define == "function" && define.amd) // AMD
+    else if (typeof define == "function" && define.amd) 
         define(["../../lib/codemirror"], mod);
-    else // Plain browser env
+    else 
         mod(CodeMirror);
 })(function (CodeMirror) {
     "use strict";
@@ -50,11 +54,11 @@
         regexp = ensureFlags(regexp, "gm");
         var string, chunk = 1;
         for (var line = start.line, last = doc.lastLine(); line <= last;) {
-            // This grows the search buffer in exponentially-sized chunks
-            // between matches, so that nearby matches are fast and don't
-            // require concatenating the whole document (in case we're
-            // searching for something that has tons of matches), but at the
-            // same time, the amount of retries is limited.
+            
+            
+            
+            
+            
             for (var i = 0; i < chunk; i++) {
                 if (line > last) break;
                 var curLine = doc.getLine(line++);
@@ -139,8 +143,8 @@
         noFold = function (str) { return str; };
     }
 
-    // Maps a position in a case-folded line back to a position in the original line
-    // (compensating for codepoints increasing in number during folding)
+    
+    
     function adjustPos(orig, folded, pos, foldFunc) {
         if (orig.length == folded.length) return pos;
         for (var min = 0, max = pos + Math.max(0, orig.length - folded.length); ;) {
@@ -154,8 +158,8 @@
     }
 
     function searchStringForward(doc, query, start, caseFold) {
-        // Empty string would match anything and never progress, so we
-        // define it to match nothing instead.
+        
+        
         if (!query.length) return null;
         var fold = caseFold ? doFold : noFold;
         var lines = fold(query).split(/\r|\n\r?/);
@@ -226,7 +230,7 @@
         var caseFold;
         if (typeof options == "object") {
             caseFold = options.caseFold;
-        } else { // Backwards compat for when caseFold was the 4th argument
+        } else { 
             caseFold = options;
             options = null;
         }
@@ -256,7 +260,7 @@
         find: function (reverse) {
             var head = this.doc.clipPos(reverse ? this.pos.from : this.pos.to);
             if (this.afterEmptyMatch && this.atOccurrence) {
-                // do not return the same 0 width match twice
+                
                 head = Pos(head.line, head.ch);
                 if (reverse) {
                     head.ch--;

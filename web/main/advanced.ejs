@@ -1,3 +1,7 @@
+<%#
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+%>
 <%- await include('parts/header.ejs', locals) %>
 
 <div class="row justify-content-md-center">
@@ -20,7 +24,7 @@
         <div class="card card-accent-danger" style="min-height: 160px;">
             <div class="card-header font-weight-bold">Random buttons, knobs and data:</div>
             <div class="card-body text-center">
-                <!-- Verbosity -->
+                
                 <span class="text-muted">
                     With verbosity enabled, you will see more detailed information on the terminal. <br>
                     Good to help getting information on errors. <br>
@@ -36,7 +40,7 @@
                 <% } %>
                 <hr>
 
-                <!-- Profile Monitor -->
+                
                 <span class="text-muted">
                     This will execute the profiler in the Monitor for 5 seconds. <br>
                     Required the Server to be started for showing the profiler URL. <br>
@@ -67,7 +71,7 @@
 <%- await include('parts/footer.ejs', locals) %>
 
 <script>
-    //============================================== Magic
+    
     function doMagicTrick(){
         let data = {
             action: document.getElementById('magicActionInput').value.trim(),
@@ -102,7 +106,7 @@
     }
         
 
-    //============================================== Verbosity
+    
     function doChangeVerbosity(desiredState) {
         let data = {
             action: 'change_verbosity',
@@ -128,7 +132,7 @@
     }
 
 
-    //============================================== Profiler
+    
     function doProfileMonitor() {
         const notify = $.notify({ message: '<p class="text-center">Executing Command...</p>' }, {});
         txAdminAPI({

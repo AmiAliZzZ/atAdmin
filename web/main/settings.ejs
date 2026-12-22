@@ -1,6 +1,10 @@
+<%#
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+%>
 <%- await include('parts/header.ejs', locals) %>
 
-<!-- Page CSS -->
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.61.1/codemirror.min.css" 
     integrity="sha512-xIf9AdJauwKIVtrVRZ0i4nHP61Ogx9fSRAkCLecmE2dL/U8ioWpDvFCAy4dcfecN72HHB9+7FfQj3aiO68aaaw==" 
     crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -13,7 +17,7 @@
         min-height: min(calc(100vh - 250px), 450px);
     }
 
-    /* https://codemirror.net/5/addon/dialog/dialog.css */
+     
     .CodeMirror-dialog {
         position: absolute;
         left: 0; right: 0;
@@ -48,7 +52,7 @@
 <div class="row justify-content-md-center">
     <div class="col-md-7 mw-col8">
 
-        <!-- Settings Card -->
+        
         <div class="card card-accent-danger">
             <div class="card-header font-weight-bold" style="border-bottom: 0px;">
                 <ul class="nav nav-tabs card-header-tabs" id="tabSelector">
@@ -79,7 +83,7 @@
                     <li class="nav-item">
                         <a class="nav-item nav-link <%= activeTab === 'menu' ? 'active' : '' %>" id="nav-menu-tab" data-toggle="tab" href="#nav-menu" role="tab" aria-controls="nav-menu" aria-selected="true">
                             Game
-                            <!-- DynamicNewBadge reference, but static -->
+                            
                             <span class="badge badge-danger" style="padding-left: 0.25rem; padding-right: 0.25rem;">NEW</span>
                         </a>
                     </li>
@@ -89,7 +93,7 @@
             <div class="card-body settings-card">
                 <div class="tab-content" id="nav-tabContent">
 
-                    <!-- MARK: Global Tab -->
+                    
                     <div class="tab-pane fade <%= activeTab === 'global' ? 'active show' : '' %>" id="nav-global" role="tabpanel"
                         aria-labelledby="nav-global-tab">
                         <div class="form-group row">
@@ -148,7 +152,7 @@
                         </div>
                     </div>
 
-                    <!-- MARK: FXServer Tab -->
+                    
                     <div class="tab-pane fade <%= activeTab === 'fxServer' ? 'active show' : '' %>" id="nav-fxserver" role="tabpanel" aria-labelledby="nav-fxserver-tab">
                         <div class="form-group row">
                             <label for="frmFXServer-serverDataPath" class="col-sm-3 col-form-label">Server Data Folder
@@ -245,7 +249,7 @@
                         </div>
                     </div>
 
-                    <!-- MARK: Restarter Tab -->
+                    
                     <div class="tab-pane fade <%= activeTab === 'monitor' ? 'active show' : '' %>" id="nav-monitor" role="tabpanel" aria-labelledby="nav-monitor-tab">
                         <div class="form-group row">
                             <label for="frmMonitor-resourceStartingTolerance" class="col-sm-3 col-form-label">
@@ -288,7 +292,7 @@
                         </div>
                     </div>
                     
-                    <!-- MARK: Player Manager Tab -->
+                    
                     <div class="tab-pane fade <%= activeTab === 'playerManager' ? 'active show' : '' %>" id="nav-playerManager" role="tabpanel" aria-labelledby="nav-playerManager-tab">
                         <div class="form-group row">
                             <label for="frmPlayerManager-whitelistMode" class="col-sm-3 col-form-label">
@@ -412,7 +416,7 @@
                         </div>
                     </div>
 
-                    <!-- MARK: Discord Tab -->
+                    
                     <div class="tab-pane fade <%= activeTab === 'discord' ? 'active show' : '' %>" id="nav-discord" role="tabpanel" aria-labelledby="nav-discord-tab">
                         <div class="form-group row">
                             <label class="col-sm-3 col-form-label">Enable Bot</label>
@@ -546,7 +550,7 @@
                         </div>
                     </div>
 
-                    <!-- MARK: Game/Menu Tab -->
+                    
                     <div class="tab-pane fade <%= activeTab === 'menu' ? 'active show' : '' %>" id="nav-menu" role="tabpanel" aria-labelledby="nav-menu-tab">
                         <div class="form-group row">
                             <label class="col-sm-3 col-form-label">Enable Menu</label>
@@ -594,7 +598,7 @@
                             <label class="col-sm-3 col-form-label">
                                 Hide Admin Name <br>
                                 In Punishments <br>
-                                <!-- DynamicNewBadge reference, but static -->
+                                
                                 <span class="badge badge-danger" style="padding-left: 0.25rem; padding-right: 0.25rem;">NEW</span>
                             </label>
                             <div class="col-sm-9">
@@ -614,7 +618,7 @@
                             <label class="col-sm-3 col-form-label">
                                 Hide Admin Name <br>
                                 In Messages <br>
-                                <!-- DynamicNewBadge reference, but static -->
+                                
                                 <span class="badge badge-danger" style="padding-left: 0.25rem; padding-right: 0.25rem;">NEW</span>
                             </label>
                             <div class="col-sm-9">
@@ -727,7 +731,7 @@
 <script src="<%= resourcePath %>js/codeEditor/dialog.js?txVer=<%= txAdminVersion %>"></script>
 <script src="<%= resourcePath %>js/codeEditor/search.js?txVer=<%= txAdminVersion %>"></script>
 
-<!-- Embed JSON editors -->
+
 <div class="modal fade" id="modJsonEditor" tabindex="-1" role="dialog" aria-labelledby="modJsonEditor-title" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document" style="max-width: min(730px, calc(100% - 30px));">
         <div class="modal-content">
@@ -763,9 +767,9 @@
     </div>
 </div>
 
-<!-- MARK: Save-->
+
 <script>
-    //MARK: Save General Settings
+
     const serverTimezone = "<%= serverTimezone %>";
     const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
     if(serverTimezone !== browserTimezone){
@@ -803,7 +807,7 @@
         }
     }
 
-    //MARK: Save Global Settings
+
     $('#frmGlobal-save').click(function () {
         let data = {
             serverName: $('#frmGlobal-serverName').val().trim(),
@@ -831,7 +835,7 @@
     });
 
 
-    //MARK: Save FXServer Settings
+
     $('#frmFXServer-save').click(function () {
         let data = {
             serverDataPath: $('#frmFXServer-serverDataPath').val().trim(),
@@ -847,7 +851,7 @@
         if (data.commandLine.includes(' onesync ')){
             return $.notify({ message: 'You cannot set onesync in Additional Arguments. Please use the selectbox below it.' }, { type: 'warning' });
         }
-        //Removing menu beta convar (v4.9)
+
         data.commandLine = data.commandLine.replace(/\+?setr? txEnableMenuBeta true\s?/gi, '');
         const notify = $.notify({ message: '<p class="text-center">Saving...</p>' }, {});
 
@@ -868,7 +872,7 @@
     });
 
 
-    //MARK: Save Player Manager Settings
+
     $('#frmPlayerManager-save').click(function () {
         const data = {
             whitelistMode: $('#frmPlayerManager-whitelistMode').val(),
@@ -897,7 +901,7 @@
     });
 
 
-    //MARK: Save Monitor Settings
+
     $('#frmMonitor-save').click(function () {
         let data = {
             restarterSchedule: $('#frmMonitor-restarterSchedule').val().trim(),
@@ -922,7 +926,7 @@
     });
 
 
-    //MARK: Save Discord Settings
+
     let jsonBeingEdited = false;
     let defaultOfJsonBeingEdited = false;
     const discEls = {
@@ -974,17 +978,17 @@
     discEls.saveBtn.addEventListener('click', (e) => {
         if(jsonBeingEdited){
             const editorData = window.CMInstance.getValue();
-            //NOTE: don't need this anymore since we are using jsonrepair on the backend
-            //It would be better to use it on the frontend, but no react, no luck.
-            // try {
-            //     const parsed = JSON.parse(editorData);
-            // } catch (error) {
-            //     const notify = $.notify(
-            //         {message: `<b>Invalid JSON:</b><br>${error.message}`}, 
-            //         {type: 'danger'}
-            //     );
-            //     return;
-            // }
+
+
+
+
+
+
+
+
+
+
+
             jsonBeingEdited.value = window.CMInstance.getValue();
             jsonBeingEdited = false;
         }
@@ -1043,7 +1047,7 @@
     });
 
 
-    //MARK: Save Menu Settings
+
     const pageKeyEl = document.getElementById('frmMenu-pageKey');
     pageKeyEl.onkeydown = (e) => {
         if (!e.metaKey) e.preventDefault();

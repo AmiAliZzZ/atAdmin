@@ -1,31 +1,35 @@
--- =============================================
---  This file contains any strictly *pure* functions
---  that are utilized by the rest of the menu.
---  Many of them need to be available with menu disabled
--- =============================================
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
 
---- Send a persistent alert to NUI
----@param key string An unique ID for this alert
----@param level string The level for the alert
----@param message string The message for this alert
----@param isTranslationKey boolean Whether the message is a translation key
+
+
+
+
+
+
+
+
+
+
 function sendPersistentAlert(key, level, message, isTranslationKey)
     debugPrint(('Sending persistent alert, key: %s, level: %s, message: %s'):format(key, level, message))
     sendMenuMessage('setPersistentAlert', { key = key, level = level, message = message, isTranslationKey = isTranslationKey })
 end
 
---- Clear a persistent alert on screen
----@param key string The unique ID passed in sendPersistentAlert for the notification
+
+
 function clearPersistentAlert(key)
     debugPrint(('Clearing persistent alert, key: %s'):format(key))
     sendMenuMessage('clearPersistentAlert', { key = key })
 end
 
---- Snackbar message
----@param level string The severity of the message can be 'info', 'error', or 'warning'
----@param message string Message to display with snackbar
----@param isTranslationKey boolean
----@param tOptions table | nil
+
+
+
+
+
 function sendSnackbarMessage(level, message, isTranslationKey, tOptions)
     debugPrint(('Sending snackbar message, level: %s, message: %s, isTranslationKey: %s'):format(level, message, isTranslationKey))
     sendMenuMessage(
@@ -39,9 +43,9 @@ function sendSnackbarMessage(level, message, isTranslationKey, tOptions)
     )
 end
 
---- Send data to the NUI frame
----@param action string Action
----@param data any Data corresponding to action
+
+
+
 function sendMenuMessage(action, data)
     SendNUIMessage({
         action = action,
@@ -49,7 +53,7 @@ function sendMenuMessage(action, data)
     })
 end
 
---- Close the menu if pause menu is opened using the default P key
+
 local function createPauseMenuCheckerThread()
     debugPrint('Starting pause menu checker thread')
     CreateThread(function()
@@ -62,7 +66,7 @@ local function createPauseMenuCheckerThread()
     end)
 end
 
---- Toggle visibility of the txAdmin NUI menu
+
 function toggleMenuVisibility(visible)
     if (visible == true and isMenuVisible) or (visible == false and not isMenuVisible) then
         return
@@ -83,7 +87,7 @@ function toggleMenuVisibility(visible)
     end
     createPauseMenuCheckerThread()
 
-    -- check if noclip and spectate still works with menu closed
+
     if not isMenuVisible then
         SetNuiFocus(false)
         SetNuiFocusKeepInput(false)
@@ -92,10 +96,10 @@ function toggleMenuVisibility(visible)
     playLibrarySound('enter')
 end
 
---- Calculate a safe Z coordinate based off the (X, Y)
----@param x number
----@param y number
----@return number|nil
+
+
+
+
 function FindZForCoords(x, y)
     local found = true
     local START_Z = 1500
@@ -112,8 +116,8 @@ function FindZForCoords(x, y)
     return z + 0.0
 end
 
---- Display simple help scaleform
----@param msg string - The message to display
+
+
 function DisplayHelpTxtThisFrame(msg)
     BeginTextCommandDisplayHelp('STRING')
     AddTextComponentString(msg)
@@ -121,11 +125,11 @@ function DisplayHelpTxtThisFrame(msg)
     EndTextCommandDisplayHelp(0, 1, 0, -1);
 end
 
---- Used for local feedback and permission checks. Checks are still
---- performed on the server.
----@param perms table Array of all player permissions
----@param perm string The specific permission
----@return boolean
+
+
+
+
+
 function DoesPlayerHavePerm(perms, perm)
     if type(perms) ~= 'table' then
         return false
@@ -140,7 +144,7 @@ function DoesPlayerHavePerm(perms, perm)
     return false
 end
 
--- Sound libraries
+
 local fivemSoundLibrary = {
     move = {'NAV_UP_DOWN', 'HUD_FRONTEND_DEFAULT_SOUNDSET'},
     enter = {'SELECT', 'HUD_FRONTEND_DEFAULT_SOUNDSET'},
@@ -152,13 +156,13 @@ local redmSoundLibrary = {
     confirm = {'BULLSEYE', 'FMA_ARCHERY_Sounds'},
 }
 
---- Used to play UI sounds
----@param sound string
+
+
 function playLibrarySound(sound)
     if IS_FIVEM then
         PlaySoundFrontend(-1, fivemSoundLibrary[sound][1], fivemSoundLibrary[sound][2], 1)
     else
-        Citizen.InvokeNative(0x9D746964E0CF2C5F, redmSoundLibrary[sound][1], redmSoundLibrary[sound][2])  -- ReleaseShardSounds
+        Citizen.InvokeNative(0x9D746964E0CF2C5F, redmSoundLibrary[sound][1], redmSoundLibrary[sound][2])
         Wait(0)
         PlaySoundFrontend(redmSoundLibrary[sound][1], redmSoundLibrary[sound][2], true, 1);
     end

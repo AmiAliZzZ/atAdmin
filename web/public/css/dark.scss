@@ -1,13 +1,17 @@
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
 $txadmin-dark-900: #222326;
 $txadmin-dark-950: #222326;
 $txadmin-dark-800: lighten($txadmin-dark-900, 8%);
 $txadmin-dark-700: lighten($txadmin-dark-800, 8%);
 $txadmin-dark-600: lighten($txadmin-dark-700, 8%);
 $txadmin-dark-secondary: #ebedef;
-// Default:
-// #636f83 dark
-// #ced2d8 secondary
-// #ebedef light
+
+
+
+
 
 $txadmin-text-color: #FFFFFF;
 $txadmin-text-color-inverse: #111111;
@@ -23,8 +27,8 @@ $txadmin-danger: #ff148f;
   --danger: #{$txadmin-danger} !important;
 }
 
-//Adapting to the new UI
-//shadcn's default
+
+
 $radius: 0.5rem; 
 $radius-lg: $radius;
 $radius-md: calc($radius - 2px);
@@ -40,30 +44,19 @@ $border-color: hsl(224 5.6% 21.2%);
 }
 
 
-/**
- *  A dark theme for all, by GoatGeek#0001
- *
- *       _))
- *      > *\     _~
- *      `;'\\__-' \_
- *         | )  _ \ \
- *        / / ``   w w
- *       w w
- */
+ 
 body.theme--dark {
 
-  /*************************
-   * CORE UI MODIFICATIONS
-   *************************/
+   
 
-  // ----- Core Styles
-  //   Shape CoreUI in the darkness
+  
+  
   &, .c-app, .c-main, .c-footer, .c-header {
     background: #0000;
     color: $txadmin-text-color;
   }
 
-  // Stepper for the setup pages
+  
   ul.stepper .step:not(:last-of-type)::after {
     background-color: rgba(75, 75, 75, 1);
   }
@@ -72,16 +65,16 @@ body.theme--dark {
     border-left: 4px solid $txadmin-dark-600;
   }
 
-  // ----- Progress bar
+  
   .progress {
     background-color: $txadmin-dark-800;
   }
 
-  // ----- Switches
+  
   .c-switch-slider, .c-switch-slider::before {
     background-color: $txadmin-dark-800;
     border-color: $txadmin-dark-700;
-    // color: $txadmin-text-color;
+    
     transition: .15s ease-out;
   }
   .c-switch-input:focus ~ .c-switch-slider {
@@ -96,21 +89,21 @@ body.theme--dark {
     border-color: #248f48;
   }
 
-  // ----- Buttons
-  // FIXME: this specific instruction was breaking lots of things
-  // .btn:not(.btn-outline-danger):not(.btn-outline-primary):not(.btn-outline-warning):not(.btn-stack-overflow):not(.btn-linkedin) {
-  //   font-weight: 700;
-  //   background: $txadmin-dark-800;
-  //   border-color: transparent;
-  //   color: $txadmin-text-color !important;
-  //   transition: color 300ms ease-in-out, background 300ms ease-in-out;
-  //
-  //   &:hover {
-  //     background: opacify($txadmin-primary, 0.1);
-  //   }
-  // }
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
 
-  // ----- Text color styles
+  
   a:not(.btn):not(.c-sidebar-nav-link):not(.alert-link) {
     &, &:hover {
       color: $txadmin-primary;
@@ -146,7 +139,7 @@ body.theme--dark {
     color: #969696 !important;
   }
 
-  // ----- Primary color overrides
+  
   .text-primary {
     color: $txadmin-primary !important;
   }
@@ -183,20 +176,20 @@ body.theme--dark {
     }
   }
 
-  // ----- Body Element Changes
-  // Darken borders
+  
+  
   .c-footer, .c-header, .card-footer, .card-header,
   .modal-body, .modal-header, .modal-footer,
   .border-right {
     border-color: $border-color !important;
   }
 
-  // Darken backgrounds
+  
   .c-sidebar, .c-callout, .modal-content, .modal-body {
     background: $txadmin-dark-900;
   }
 
-  // ----- Alert elements
+  
   .alert {
     &.alert-secondary {
       background: $txadmin-dark-800;
@@ -205,7 +198,7 @@ body.theme--dark {
     }
   }
 
-  // ------ Nice scroll bars
+  
   $tx-scroll-bg: lighten($txadmin-dark-900, 3.75%);
 
   ::-webkit-scrollbar-corner {
@@ -229,7 +222,7 @@ body.theme--dark {
     background-color: #444;
   }
 
-  // ----- Tabs & Navs
+  
   .nav-tabs {
     border: 0;
 
@@ -298,7 +291,7 @@ body.theme--dark {
     color: white;
   }
 
-  // ----- Modals / Popups / Notifications
+  
   pre, .close {
     color: #fff;
   }
@@ -309,7 +302,7 @@ body.theme--dark {
     color: $txadmin-dark-900;
   }
 
-  // ----- Forms
+  
   .form-control, .btn, .c-callout {
     border-radius: $radius-md;
   }
@@ -338,7 +331,7 @@ body.theme--dark {
     background-size: calc(.75em + .375rem) calc(.75em + .375rem);
 }
 
-  // ----- Tables
+  
   .table {
     &, td {
       border-color: $txadmin-border-color !important;
@@ -365,7 +358,7 @@ body.theme--dark {
     }
   }
 
-  // ----- Cards
+  
   .card {
     border: 1px solid $border-color;
     border-radius: $radius-lg !important;
@@ -383,13 +376,13 @@ body.theme--dark {
     .card-header {
       & > h5, .card-title {
         font-size: 1.05rem;
-        // border-radius: 0;
+        
         border: 0 solid transparent;
       }
     }
   }
 
-  // ----- Pagination
+  
   .pagination {
     & .page-link {
       border-color: $txadmin-border-color !important;
@@ -405,9 +398,7 @@ body.theme--dark {
   }
 
 
-  /***********************
-   * TXADMIN ELEMENTS
-   ***********************/
+   
   #modPlayerMain-notes {
     background-color: $txadmin-dark-900;
   }
@@ -415,7 +406,7 @@ body.theme--dark {
       color: $txadmin-text-color;
   }
 
-  // Player log entries
+  
   .logEntry {
     color: $txadmin-text-color;
 
@@ -424,9 +415,7 @@ body.theme--dark {
     }
   }
 
-  /**
-   * Deployment things
-   */
+   
   .bigbutton {
     background: $txadmin-dark-800;
 
@@ -439,9 +428,7 @@ body.theme--dark {
     text-shadow: 0 0 5px rgba(235, 235, 235, 0.5) !important;
 }
 
-  /**
-   * txAdmin player list
-   */
+   
   .playerlist {
     .player {
       &:hover {

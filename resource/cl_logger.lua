@@ -1,4 +1,8 @@
--- Death reasons
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 local fivemDeathHashTable = {
     [GetHashKey('WEAPON_ANIMAL')] = 'Animal',
     [GetHashKey('WEAPON_COUGAR')] = 'Cougar',
@@ -114,35 +118,35 @@ local fivemDeathHashTable = {
     [GetHashKey('WEAPON_RAYCARBINE')] = 'Ray Carbine',
     [GetHashKey('WEAPON_RAYMINIGUN')] = 'Ray Minigun',
     [GetHashKey('WEAPON_STONE_HATCHET')] = 'Stone Hatchet',
-    -- MPHEIST3 DLC (v 1868)
+
     [GetHashKey('WEAPON_CERAMICPISTOL')] = 'Ceramic Pistol',
     [GetHashKey('WEAPON_NAVYREVOLVER')] = 'Navy Revolver',
     [GetHashKey('WEAPON_HAZARDCAN')] = 'Hazard Can',
-    -- MPHEIST4 DLC (v 2189)
+
     [GetHashKey('WEAPON_GADGETPISTOL')] = 'Gadget Pistol',
     [GetHashKey('WEAPON_MILITARYRIFLE')] = 'Military Rifle',
     [GetHashKey('WEAPON_COMBATSHOTGUN')] = 'Combat Shotgun',
-    -- MPSECURITY DLC (v 2545)
+
     [GetHashKey('WEAPON_EMPLAUNCHER')] = 'EMP Launcher',
     [GetHashKey('WEAPON_HEAVYRIFLE')] = 'Heavy Rifle',
     [GetHashKey('WEAPON_FERTILIZERCAN')] = 'Fertilizer Can',
     [GetHashKey('WEAPON_STUNGUN_MP')] = 'Stungun MP',
-    -- MPSUM2 DLC (V 2699)
+
     [GetHashKey('WEAPON_TACTICALRIFLE')] = 'Tactical Rifle',
     [GetHashKey('WEAPON_PRECISIONRIFLE')] = 'Precision Rifle',
-    -- MPCHRISTMAS3 DLC (V 2802)
+
     [GetHashKey('WEAPON_PISTOLXM3')] = 'Pistol XM3',
     [GetHashKey('WEAPON_CANDYCANE')] = 'Candy Cane',
     [GetHashKey('WEAPON_RAILGUNXM3')] = 'Railgun XM3',
-    -- MP2023_01 DLC (V 2944)
+
     [GetHashKey('WEAPON_TECPISTOL')] = 'Tec Pistol',
-    -- MP2023_02 DLC (V 3095)
+
     [GetHashKey('WEAPON_BATTLERIFLE')] = 'Battle Rifle',
     [GetHashKey('WEAPON_SNOWLAUNCHER')] = 'Snow Launcher',
     [GetHashKey('WEAPON_HACKINGDEVICE')] = 'Hacking Device',
 }
 
--- https://github.com/femga/rdr3_discoveries/blob/master/weapons/weapons.lua
+
 local redmDeathHashTable = {
     [GetHashKey('WEAPON_MELEE_HATCHET_MELEEONLY')] = 'Melee Hatchet Meleeonly',
     [GetHashKey('WEAPON_MELEE_KNIFE_MINER')] = 'Melee Knife Miner',
@@ -270,7 +274,7 @@ local redmDeathHashTable = {
     [GetHashKey('WEAPON_RAMMED_BY_CAR')] = 'Rammed By Car',
     [GetHashKey('WEAPON_RUN_OVER_BY_CAR')] = 'Run Over By Car',
 
-    --  Weapons from game version 1207.80 till 1311.1212
+
     [GetHashKey('WEAPON_KIT_CAMERA_ADVANCED')] = 'Kit Camera Advanced',
     [GetHashKey('WEAPON_MELEE_MACHETE_HORROR')] = 'Melee Machete Horror',
     [GetHashKey('WEAPON_BOW_IMPROVED')] = 'Bow Improved',
@@ -284,14 +288,14 @@ local redmDeathHashTable = {
     [GetHashKey('WEAPON_THROWN_BOLAS')] = 'Thrown Bolas',
     [GetHashKey('WEAPON_THROWN_POISONBOTTLE')] = 'Thrown Poisonbottle',
 
-    --  Weapons from game version 1311.12 till 1355.18
+
     [GetHashKey('WEAPON_KIT_METAL_DETECTOR')] = 'Kit Metal Detector',
     [GetHashKey('WEAPON_REVOLVER_NAVY_CROSSOVER')] = 'Revolver Navy Crossover',
     [GetHashKey('WEAPON_THROWN_BOLAS_HAWKMOTH')] = 'Thrown Bolas Hawkmoth',
     [GetHashKey('WEAPON_THROWN_BOLAS_IRONSPIKED')] = 'Thrown Bolas Ironspiked',
     [GetHashKey('WEAPON_THROWN_BOLAS_INTERTWINED')] = 'Thrown Bolas Intertwined',
 
-    --  Weapons from game version 1355.18 till 1436.26
+
     [GetHashKey('WEAPON_MELEE_KNIFE_HORROR')] = 'Melee Knife Horror',
     [GetHashKey('WEAPON_MELEE_KNIFE_RUSTIC')] = 'Melee Knife Rustic',
     [GetHashKey('WEAPON_MELEE_LANTERN_HALLOWEEN')] = 'Melee Lantern Halloween',
@@ -332,14 +336,14 @@ local function processDeath(ped)
     TriggerServerEvent('txsv:logger:deathEvent', killer, deathReason)
 end
 
--- Trigger Event From External Script
--- NOTE: couldn't people just call the txsv:logger:deathEvent event???
+
+
 RegisterNetEvent('txAdmin:beta:deathLog')
 AddEventHandler('txAdmin:beta:deathLog', function(ped)
-	processDeath(ped) -- Remember to add a wait function before reviving into an animation.
+	processDeath(ped)
 end)
 
---[[ Thread ]]--
+
 local deathFlag = false
 local IsEntityDead = IsEntityDead
 CreateThread(function()

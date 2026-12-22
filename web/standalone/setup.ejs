@@ -1,3 +1,7 @@
+<%#
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+%>
 <!DOCTYPE html>
 <html lang="en">
 
@@ -15,7 +19,7 @@
     <link rel="shortcut icon" type="image/png" href="img/favicon_default.png" id="favicon" />
     <link rel="stylesheet" href="css/txAdmin.css?txVer=<%= txAdminVersion %>">
 
-    <!-- Page CSS -->
+    
     <link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
     <link rel="stylesheet" href="https://unpkg.com/materialize-stepper@3.1.0/dist/css/mstepper.min.css">
 
@@ -127,21 +131,21 @@
         }
     </style>
     
-    <!-- injected consts -->
+    
     <script><%- jsInjection %></script>
 </head>
 
 <body class="c-app flex-row <%= uiTheme %>">
     <div class="container">
 
-        <!-- Stepper Row -->
+        
         <div class="row justify-content-center">
             <div class="col-12 col-md-12 col-lg-8">
                 <div class="card fade-in">
                     <div class="card-body">
                         <ul class="stepper linear">
 
-                            <!-- Welcome -->
+                            
                             <li class="step <%= isReset ? 'done' : 'active' %>">
                                 <div class="step-title waves-effect">Welcome, <%= adminUsername %>!</div>
                                 <div class="step-content">
@@ -162,7 +166,7 @@
                             </li>
 
 
-                            <!-- Server Name -->
+                            
                             <li class="step <%= isReset ? 'done' : '' %>">
                                 <div class="step-title waves-effect">Server Name</div>
                                 <div class="step-content">
@@ -181,7 +185,7 @@
                             </li>
 
 
-                            <!-- Deployment Type -->
+                            
                             <li class="step">
                                 <div class="step-title waves-effect">Deployment Type</div>
                                 <div class="step-content">
@@ -227,11 +231,11 @@
                             </li>
 
 
-                            <!-- Step 4 -->
+                            
                             <li class="step">
                                 <div class="step-title waves-effect" id="s4Title"><i>please select deployment type</i></div>
                                 <div class="step-content">
-                                    <!-- select template buttons -->
+                                    
                                     <template id="s4PopularTemplateCardTemplate">
                                         <div class="bigbutton template-cards border-dark next-step">
                                             <div class="title">
@@ -252,7 +256,7 @@
                                         </div>
                                     </div>
 
-                                    <!-- input url with some minimal backend validation -->
+                                    
                                     <div class="d-none" id="s4RemoteTemplateDiv">
                                         The URL for the remote recipe, or the forum thread. <br>
                                         You can discover new recipes by visiting the <a href="https://forum.cfx.re/c/development/releases/7" target="_blank" rel="noopener noreferrer">CFX Forum</a>.
@@ -267,7 +271,7 @@
                                         </div>
                                     </div>
 
-                                    <!-- explain and show some doc links -->
+                                    
                                     <div class="d-none" id="s4CustomTemplateDiv">
                                         <p>
                                             In the next page you will be prompted to insert your custom Recipe. <br>
@@ -287,7 +291,7 @@
                                         </div>
                                     </div>
 
-                                    <!-- input local data folder -->
+                                    
                                     <div class="d-none" id="s4LocalDataPathDiv">
                                         The folder that <strong>contains</strong> the <code>resources</code> and
                                         <code>cache</code> folders, usually it's here that you put your <code>server.cfg</code>. <br>
@@ -313,12 +317,12 @@
                             </li>
 
 
-                            <!-- Step 5 -->
+                            
                             <li class="step">
                                 <div class="step-title waves-effect" id="s5Title"><i>please select deployment type</i></div>
                                 <div class="step-content" id="s5Content">
 
-                                    <!-- input local data folder --> 
+                                     
                                     <div class="d-none" id="s5DeployerTargetDiv">
                                         The folder where the server will be deployed to. <br>
                                         This folder will contain all your resources and configuration files. <br>
@@ -343,7 +347,7 @@
                                         </div>
                                     </div>
 
-                                    <!-- input server cfg file -->
+                                    
                                     <div class="d-none" id="s5ServerCFGDiv">
                                         The path to your server config file, usually named <code>server.cfg</code>. <br>
                                         This can either be absolute, or relative to the Server Data folder.
@@ -367,7 +371,7 @@
                             </li>
 
 
-                            <!-- Finish -->
+                            
                             <li class="step">
                                 <div class="step-title waves-effect">Finish</div>
                                 <div class="step-content">
@@ -392,7 +396,7 @@
         </div>
 
     </div>
-    <!-- CoreUI and necessary plugins-->
+    
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" 
         integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ==" 
         crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -401,10 +405,10 @@
     <script src="js/bootstrap-notify.min.js?txVer=<%= txAdminVersion %>"></script>
     <script src="js/txadmin/base.js?txVer=<%= txAdminVersion %>"></script>
 
-    <!-- JS -->
+    
     <script src="https://unpkg.com/materialize-stepper@3.1.0/dist/js/mstepper.js"></script>
     <script>
-        //Constants
+
         const recipesIndexURL = 'https://raw.githubusercontent.com/tabarra/txAdmin-recipes/main/indexv4.json';
         const txDataPath = '<%= txDataPath %>';
         const deployerEngineVersion = parseInt('<%= deployerEngineVersion %>');
@@ -412,14 +416,14 @@
         const SPINNER_HTMLSized = `<div style="min-height: 250px; margin: auto;">${SPINNER_HTML}</div>`;
         const connectErrorMessage = `<b>Unable to connect to txAdmin.</b> <br> If you closed it, please start again and retry.`;
 
-        //Vars
+
         const suggestions = {};
         let loadedTemplates = [];
         let selectedTemplateIndex;
         let selectedDeploymentType;
         let deploymentID;
 
-        //Stepper config
+
         const stepper = document.querySelector('.stepper');
         const stepperInstace = new MStepper(stepper, {
             autoFocusInput: true,
@@ -429,7 +433,7 @@
             feedbackPreloader: SPINNER_HTMLSized,
         });
 
-        //Functions
+
         const buildDeployName = (templateName) => {
             const treatedName = templateName.replace(/[^a-zA-Z0-9\.\-_]/g, '');
             const shortName = (treatedName.length < 3)? 'DumbName' : treatedName;
@@ -462,14 +466,14 @@
         }
 
 
-        //Grabs the elements and set the event handlers
+
         const finishButton = document.getElementById("finishButton");
         const finishMessage = document.getElementById("finishMessage");
         const frmName = document.getElementById("frmName");
         const frmNameError = document.getElementById("frmNameError");
         frmName.addEventListener("keyup", inputKeyUp);
 
-        //Step 4
+
         const s4Title = document.getElementById("s4Title");
         const s4PopularTemplateDiv = document.getElementById("s4PopularTemplateDiv");
         const s4PopularTemplateCardTemplate = document.getElementById("s4PopularTemplateCardTemplate");
@@ -488,7 +492,7 @@
         s4LocalDataPathInput.addEventListener("keyup", inputKeyUp);
         s4LocalDataPathInputFixBtn.addEventListener("click", acceptFix);
 
-        //Step 5
+
         const s5Title = document.getElementById("s5Title");
         const s5Content = document.getElementById("s5Content");
         const s5DeployerTargetDiv = document.getElementById("s5DeployerTargetDiv");
@@ -505,7 +509,7 @@
         s5ServerCFGInput.addEventListener("keyup", inputKeyUp);
         
         
-        // Server Name step validation
+
         function validateName(destroyFeedback) {
             frmName.classList.remove('is-invalid', 'is-valid');
             frmNameError.classList.add('d-none');
@@ -523,7 +527,7 @@
             }
         }
 
-        // Deployment type selection
+
         function selectDeploymentType(depType){
             console.log(`Selected ${depType}`);
             selectedDeploymentType = depType;
@@ -591,27 +595,27 @@
             }
         }
 
-        //Download Popular Recipe list and create cards
+
         async function setFavTemplatesCards(){
-            //NOTE: mocked
-            // const tmpGETResponse = [
-            //     {
-            //         "engine": 3,
-            //         "name": "CFX Default",
-            //         "author": "Tabarra",
-            //         "version": "3.0.0",
-            //         "description": "Recipe for the base resources required to run a minimal FiveM server.",
-            //         "url": "https://raw.githubusercontent.com/tabarra/CFX-Default-recipe/main/recipe.yaml"
-            //     },
-            //     {
-            //         "engine": 3,
-            //         "name": "Plume ESX",
-            //         "author": "Tabarra & Chip",
-            //         "version": "2.0.0",
-            //         "description": "A full featured (13 jobs) and highly configurable yet lightweight ESX v1-final base that can be easily extendable.",
-            //         "url": "https://raw.githubusercontent.com/tabarra/PlumeESX-recipe/master/recipe.yaml"
-            //     }
-            // ];
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
             s4PopularTemplateRow.innerText = `Loading templates...`;
             loadedTemplates = [];
             $.ajax({
@@ -624,13 +628,13 @@
                         Please click on the "back" button and try again.`;
                     }else{
                         loadedTemplates = templates;
-                        // loadedTemplates = tmpGETResponse;
+
                         s4PopularTemplateRow.innerHTML = '';
                         let hasIncompatible = false;
                         loadedTemplates.forEach((recipe, key) => {
                             const newNode = document.createElement("div");
                             newNode.innerHTML = s4PopularTemplateCardTemplate.innerHTML;
-                            // newNode.classList.add('col-12', 'col-md-6', 'p-0'); //2 per line
+
                             newNode.classList.add('col-8');
                             newNode.querySelector('.titleText > strong').innerText = recipe.name;
                             newNode.querySelector('.description').innerText = recipe.description;
@@ -670,7 +674,7 @@
 
         }
 
-        // Deployment type selection
+
         function selectTemplate(key){
             selectedTemplateIndex = key;
             if(!loadedTemplates[key]){
@@ -684,7 +688,7 @@
             stepperInstace.nextStep();
         }
 
-        // Validate a remote template url
+
         function validateRemoteTemplate(destroyFeedback) {
             const currentSteps = stepperInstace.getSteps();
             s4RemoteTemplateInput.classList.remove('is-invalid', 'is-valid');
@@ -724,7 +728,7 @@
         }
 
 
-        //Local deploy path enable
+
         function s5DeployerTargetEnablePath(){
             s5DeployerTargetInput.disabled = false;
             s5DeployerTargetInput.focus();
@@ -732,7 +736,7 @@
         }
 
         
-        // Validate a local deploy path
+
         function validateLocalDeployPath(destroyFeedback) {
             const currentSteps = stepperInstace.getSteps();
             s5DeployerTargetInput.classList.remove('is-invalid', 'is-valid');
@@ -769,7 +773,7 @@
         }
 
 
-        // Server Data Folder step validation
+
         function validateLocalDataFolder(destroyFeedback) {
             const currentSteps = stepperInstace.getSteps();
             s4LocalDataPathInput.classList.remove('is-invalid', 'is-valid');
@@ -815,7 +819,7 @@
 
         }
 
-        // Server CFG File step validation
+
         function validateCFGFile(destroyFeedback) {
             const currentSteps = stepperInstace.getSteps();
             s5ServerCFGInput.classList.remove('is-invalid', 'is-valid');
@@ -854,7 +858,7 @@
             });
         }
 
-        // Save function
+
         function performSave(destroyFeedback) {
             const saveError = document.getElementById("saveError");
             saveError.classList.add('d-none');

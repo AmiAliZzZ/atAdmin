@@ -1,6 +1,10 @@
--- Prevent running in monitor mode
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_SERVER_MODE then return end
--- Prevent running if menu is disabled
+
 if not TX_MENU_ENABLED then return end
 
 if TX_LUACOMHOST == "invalid" or TX_LUACOMTOKEN == "invalid" then
@@ -13,27 +17,27 @@ if TX_LUACOMTOKEN == "removed" then
 end
 
 
--- =============================================
---  This file is responsible for all the webpipe
---  handling and caching.
--- =============================================
+
+
+
+
 
 local _pipeLastReject
 local _pipeFastCache = {}
 
--- Check if we should use latent events
+
 local useLatentEvents = GetConvarBool('sv_enableNetEventReassembly', true);
 if not useLatentEvents then
   txPrint('^3WARNING: Latent events are disabled. If you have issues using the txAdmin in-game menu, please enable them by setting sv_enableNetEventReassembly to true in your server.cfg.')
 end
 
----@param src string
----@param callbackId number
----@param statusCode number
----@param path string
----@param body string
----@param headers table
----@param cached boolean|nil
+
+
+
+
+
+
+
 local function sendResponse(src, callbackId, statusCode, path, body, headers, cached)
   local errorCode = tonumber(statusCode) >= 400
   local resultColor = errorCode and '^1' or '^2'
@@ -60,15 +64,15 @@ RegisterNetEvent('txsv:webpipe:req', function(callbackId, method, path, headers,
     return
   end
 
-  -- Reject large paths as we use regex
+
   if #path > 500 then
     return sendResponse(s, callbackId, 400, path:sub(1, 300), "{}", {})
   end
 
-  -- Treat path slashes
+
   local url = "http://" .. (TX_LUACOMHOST .. '/' .. path):gsub("//+", "/")
 
-  -- Reject requests from un-authed players
+
   if not TX_ADMINS[src] then
     if _pipeLastReject ~= nil then
       if (GetGameTimer() - _pipeLastReject) < 250 then
@@ -82,14 +86,14 @@ RegisterNetEvent('txsv:webpipe:req', function(callbackId, method, path, headers,
     return
   end
 
-  -- Return fast cache
+
   if _pipeFastCache[path] ~= nil then
     local cachedData = _pipeFastCache[path]
     sendResponse(s, callbackId, 200, path, cachedData.data, cachedData.headers, true)
     return
   end
 
-  -- Adding admin identifiers for auth middleware to deal with
+
   headers['X-TxAdmin-Token'] = TX_LUACOMTOKEN
   headers['X-TxAdmin-Identifiers'] = table.concat(GetPlayerIdentifiers(s), ',')
 
@@ -98,21 +102,21 @@ RegisterNetEvent('txsv:webpipe:req', function(callbackId, method, path, headers,
   debugPrint(("^3WebPipe[^5%d^0:^1%d^3]^0 ^4>>^0 ^6Headers: %s^0"):format(s, callbackId, json.encode(headers)))
 
   PerformHttpRequest(url, function(httpCode, data, resultHeaders)
-    -- fixing body for error pages (eg 404)
-    -- this is likely because of how json.encode() interprets null and an empty table
+
+
     data = data or ''
-    resultHeaders['x-badcast-fix'] = 'https://youtu.be/LDU_Txk06tM' -- fixed in artifact v3996
-    --https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Security-Policy/frame-ancestors
+    resultHeaders['x-badcast-fix'] = 'https://youtu.be/LDU_Txk06tM'
+
     resultHeaders['Content-Security-Policy'] = 'frame-ancestors https://monitor/ https://cfx-nui-monitor/ nui://game/'
 
-    -- fixing redirects
+
     if resultHeaders.Location then
       if resultHeaders.Location:sub(1, 1) == '/' then
         resultHeaders.Location = '/WebPipe' .. resultHeaders.Location
       end
     end
 
-    -- fixing cookies
+
     if resultHeaders['Set-Cookie'] then
       local cookieHeader = resultHeaders['Set-Cookie']
       local cookies = type(cookieHeader) == 'table' and cookieHeader or { cookieHeader }
@@ -124,7 +128,7 @@ RegisterNetEvent('txsv:webpipe:req', function(callbackId, method, path, headers,
       resultHeaders['Set-Cookie'] = cookies
     end
 
-    -- cache response if it is a static file
+
     local sub = string.sub
     if 
       httpCode == 200 and 
@@ -135,7 +139,7 @@ RegisterNetEvent('txsv:webpipe:req', function(callbackId, method, path, headers,
         sub(path, 1, 7) == '/fonts/'
       ) 
     then
-      -- remove query params from path, so people can't consume memory by spamming cache-busters
+
       for safePath in path:gmatch("([^?]+)") do
         local slimHeaders = {}
         for k, v in pairs(resultHeaders) do

@@ -1,3 +1,7 @@
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
 const v8 = require('node:v8');
 
 const megabyte = 1024 * 1024;

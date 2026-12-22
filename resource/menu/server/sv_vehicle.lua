@@ -1,12 +1,16 @@
--- Prevent running in monitor mode
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_SERVER_MODE then return end
--- Prevent running if menu is disabled
+
 if not TX_MENU_ENABLED then return end
 
--- =============================================
---  This file is for server side handlers related to
---  actions defined on Menu's "Main Page"
--- =============================================
+
+
+
+
 
 RegisterNetEvent('txsv:req:vehicle:fix', function()
   local src = source
@@ -26,8 +30,8 @@ RegisterNetEvent('txsv:req:vehicle:boost', function()
   end
 end)
 
----Since we can't spawn it on the server, we just respond to the client and let it handle the spawn
----@param model string
+
+
 RegisterNetEvent('txsv:req:vehicle:spawn:redm', function(model)
   if not IS_REDM then return end
   local src = source
@@ -39,34 +43,34 @@ RegisterNetEvent('txsv:req:vehicle:spawn:redm', function(model)
   end
 end)
 
---- Spawn a vehicle on the server at the request of a client (fivem)
----@param model string
----@param modelType string
+
+
+
 RegisterNetEvent('txsv:req:vehicle:spawn:fivem', function(model, modelType)
   if not IS_FIVEM then return end
   local src = source
   if type(model) ~= 'string' then return end
   if type(modelType) ~= 'string' then return end
 
-  --check permission
+
   local allow = PlayerHasTxPermission(src, 'menu.vehicle')
   TriggerEvent('txsv:logger:menuEvent', src, 'spawnVehicle', allow, model)
   if not allow then return end
 
-  --resolve source ped
+
   local ped = GetPlayerPed(src)
   local coords = GetEntityCoords(ped)
   local heading = GetEntityHeading(ped)
   local sourceBucket = GetPlayerRoutingBucket(src)
 
-  --collect data from old current vehicle (if any)
+
   local seatsToPlace = {}
   local oldVeh = GetVehiclePedIsIn(ped, false)
   local oldVehVelocity
   if oldVeh and oldVeh > 0 then
     oldVehVelocity = GetEntityVelocity(oldVeh)
 
-    --for each seat
+
     for i = 6, -1, -1 do
       local pedInSeat = GetPedInVehicleSeat(oldVeh, i)
       if pedInSeat > 0 then
@@ -78,10 +82,10 @@ RegisterNetEvent('txsv:req:vehicle:spawn:fivem', function(model, modelType)
     seatsToPlace[-1] = ped
   end
 
-  --spawn new vehicle
+
   local newVeh = CreateVehicleServerSetter(model, modelType, coords.x, coords.y, coords.z, heading)
   local attemptsCounter = 0
-  local attemptsLimit = 400 -- 400*5 = 2s
+  local attemptsLimit = 400
   while not DoesEntityExist(newVeh) do
     Wait(5)
     attemptsCounter = attemptsCounter + 1
@@ -98,15 +102,15 @@ RegisterNetEvent('txsv:req:vehicle:spawn:fivem', function(model, modelType)
     src, model, modelType, vehNetId
   ))
 
-  --Moving peds to new vehicle and deleting old one
-  --creating a ped/netid map
+
+
   local players = GetPlayers()
   local pedNetIdMap = {}
   for _, id in pairs(players) do
     local pedId = GetPlayerPed(id)
     pedNetIdMap[pedId] = id
   end
-  --sending seatInVehicle event to each client
+
   for seatIndex, seatPed in pairs(seatsToPlace) do
     local targetSrc = pedNetIdMap[seatPed]
     if type(targetSrc) == 'string' then
@@ -116,8 +120,8 @@ RegisterNetEvent('txsv:req:vehicle:spawn:fivem', function(model, modelType)
   end
 end)
 
---- Deletes the vehicle the player is currently in
---- @param vehNetId number
+
+
 RegisterNetEvent('txsv:req:vehicle:delete', function(vehNetId)
   local src = source
   local allow = PlayerHasTxPermission(src, 'menu.vehicle')

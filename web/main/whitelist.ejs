@@ -1,3 +1,7 @@
+<%#
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+%>
 <%- await include('parts/header.ejs', locals) %>
 
 <style>
@@ -29,7 +33,7 @@
     }
     .action-buttons[disabled] {
         cursor: not-allowed;
-        /* pointer-events: none; */
+         
     }
     .action-buttons:hover:not([disabled]) > i {
         font-weight: 600;
@@ -49,7 +53,7 @@
 <% } %>
 
 <div class="row justify-content-md-center">
-    <!-- Requests card -->
+    
     <div class="col-md-6 mw-col8">
         <div class="card card-accent-success">
             <div class="card-header" style="display: flex; justify-content: space-between;">
@@ -113,7 +117,7 @@
         </div>
     </div>
 
-    <!-- Approved card -->
+    
     <div class="col-md-6 mw-col8">
         <div class="card card-accent-success">
             <div class="card-header" style="display: flex; justify-content: space-between;">
@@ -138,7 +142,7 @@
                     <table class="table table-responsive-sm table-borderless table-striped table-sm text-left">
                         <thead>
                             <tr class="text-left">
-                                <!-- <th>Identifier</th> -->
+                                
                                 <th>Player</th>
                                 <th>Approved By</th>
                                 <th>Approval Date</th>
@@ -155,7 +159,7 @@
 
 
 
-<!-- Template for Whitelists Requests entry lines -->
+
 <template id="reqs-entryTemplate">
     <td></td>
     <td class="name-truncate"></td>
@@ -176,7 +180,7 @@
     </td>
 </template>
 
-<!-- Template for Approved Whitelists entry lines -->
+
 <template id="approved-entryTemplate">
     <td class="name-truncate">
         <div class="c-avatar discord-avatar">
@@ -209,9 +213,7 @@
         });
     }
 
-    /**
-     * WHITELIST REQUESTS
-     */
+    
     const reqElements = {
         spinner: document.getElementById('reqs-spinner'),
         message: document.getElementById('reqs-message'),
@@ -232,7 +234,7 @@
     let activeSearchString = '';
     let newestRequest = 0;
 
-    //If no perms, edit template
+
     if(!hasWhitelistPermission){
         reqElements.entryTemplate.content.querySelectorAll('.action-buttons').forEach(disableActionButton);
     }
@@ -258,7 +260,7 @@
         }
     });
 
-    //Clear search
+
     function clearSearch(){
         reqElements.searchInput.value = '';
         reqElements.spinner.classList.remove('d-none');
@@ -269,7 +271,7 @@
         queryRequests();
     }
 
-    //Perform search
+
     function performSearch(){
         activeSearchString = reqElements.searchInput.value.trim();
         if(!activeSearchString.length) return clearSearch();
@@ -280,7 +282,7 @@
         queryRequests();
     }
 
-    //Performs auto-search
+
     const urlHash = decodeURI(location.hash.substr(1).trim());
     if(urlHash.length){
         reqElements.searchInput.value = urlHash;
@@ -463,9 +465,7 @@
 
     
     
-    /**
-     * APPROVED WHITELISTS
-     */
+    
     const approvedElements = {
         spinner: document.getElementById('approved-spinner'),
         message: document.getElementById('approved-message'),
@@ -475,7 +475,7 @@
         entryTemplate: document.getElementById('approved-entryTemplate'),
     };
 
-    //If no perms, edit template
+
     if(!hasWhitelistPermission){
         approvedElements.entryTemplate.content.querySelectorAll('.action-buttons').forEach(disableActionButton);
     }
@@ -545,7 +545,7 @@
     });
 
     async function addApproval(){
-        //TODO: when migrating to react, get this from the shared folder
+
         const acceptedIdTypes = ['discord', 'fivem', 'license', 'license2', 'live', 'steam', 'xbl'];
         let identifier = await txAdminPrompt({
             modalColor: 'green',
@@ -557,7 +557,7 @@
         });
         if(typeof identifier !== 'string') return;
         
-        //Check input validity
+
         identifier = identifier.trim();
         if(!identifier.length || !acceptedIdTypes.includes(identifier.split(':', 1)[0])){
             return $.notify({ message: 'Error: the provided identifier does not seem to be valid.' }, { type: 'danger' });
@@ -572,8 +572,8 @@
             success: function (data) {
                 notify.update('progress', 0);
                 if (data.success === true) {
-                    // notify.update('type', 'success');
-                    // notify.update('message', 'xxxxxxx.');
+
+
                     window.location.reload(true);
                     return true;
                 } else {
@@ -600,8 +600,8 @@
             success: function (data) {
                 notify.update('progress', 0);
                 if (data.success === true) {
-                    // notify.update('type', 'success');
-                    // notify.update('message', 'xxxxxxx.');
+
+
                     window.location.reload(true);
                     return true;
                 } else {

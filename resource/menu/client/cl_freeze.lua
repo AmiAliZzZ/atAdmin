@@ -1,9 +1,13 @@
--- Prevent running if menu is disabled
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_MENU_ENABLED then return end
 
--- =============================================
---  This file contains all player freeze logic
--- =============================================
+
+
+
 
 local function sendFreezeAlert(isFrozen)
   if isFrozen then
@@ -30,8 +34,8 @@ end)
 
 RegisterNetEvent('txcl:setFrozen', function(isFrozen)
   debugPrint('Frozen: ' .. tostring(isFrozen))
-  --NOTE: removed the check for vehicle, but could be done with 
-  -- IsPedInAnyVehicle for vehicles and IsPedOnMount for horses
+
+
   local playerPed = PlayerPedId()
   TaskLeaveAnyVehicle(playerPed, 0, 16)
   FreezeEntityPosition(playerPed, isFrozen)

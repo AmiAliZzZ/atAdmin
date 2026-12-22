@@ -1,25 +1,29 @@
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
 // CodeMirror, copyright (c) by Marijn Haverbeke and others
-// Distributed under an MIT license: https://codemirror.net/5/LICENSE
 
-// Define search commands. Depends on dialog.js or another
-// implementation of the openDialog method.
 
-// Replace works a little oddly -- it will do the replace on the next
-// Ctrl-G (or whatever is bound to findNext) press. You prevent a
-// replace by making sure the match is no longer selected when hitting
-// Ctrl-G.
+
+
+
+
+
+
+
 
 (function (mod) {
-    if (typeof exports == "object" && typeof module == "object") // CommonJS
+    if (typeof exports == "object" && typeof module == "object") 
         mod(require("../../lib/codemirror"), require("./searchcursor"), require("../dialog/dialog"));
-    else if (typeof define == "function" && define.amd) // AMD
+    else if (typeof define == "function" && define.amd) 
         define(["../../lib/codemirror", "./searchcursor", "../dialog/dialog"], mod);
-    else // Plain browser env
+    else 
         mod(CodeMirror);
 })(function (CodeMirror) {
     "use strict";
 
-    // default search panel location
+    
     CodeMirror.defineOption("search", { bottom: false });
 
     function searchOverlay(query, caseInsensitive) {
@@ -58,7 +62,7 @@
     }
 
     function getSearchCursor(cm, query, pos) {
-        // Heuristic: if the query string is all lowercase, do a case insensitive search.
+        
         return cm.getSearchCursor(query, pos, { caseFold: queryCaseInsensitive(query), multiline: true });
     }
 
@@ -97,7 +101,7 @@
         var isRE = query.match(/^\/(.*)\/([a-z]*)$/);
         if (isRE) {
             try { query = new RegExp(isRE[1], isRE[2].indexOf("i") == -1 ? "" : "i"); }
-            catch (e) { } // Not a regular expression after all, do a string search
+            catch (e) { } 
         } else {
             query = parseString(query);
         }

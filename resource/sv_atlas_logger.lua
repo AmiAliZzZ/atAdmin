@@ -1,5 +1,9 @@
--- atAdmin Advanced Logger (server)
--- Every feature can be toggled with a convar in server.cfg, e.g.:  set atadmin_log_vehicle 0
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
+
 if not TX_SERVER_MODE then return end
 
 local sub = string.sub
@@ -10,7 +14,7 @@ local function pname(src)
     return '[#' .. tostring(src) .. ']'
 end
 
--- same buffer contract as sv_logger.lua: PrintStructuredTrace through our own buffer
+
 local buf = {}
 local function alog(src, typ, msg, extra)
     buf[#buf + 1] = { src = src, type = typ, data = { message = msg, extra = extra } }
@@ -27,13 +31,13 @@ CreateThread(function()
     end
 end)
 
--- Client reported events (vehicle / kill / damage) -----------------------------------
+
 local lastEvt, seatNames = {}, { [-1] = 'driver', [0] = 'front passenger', [1] = 'rear left', [2] = 'rear right' }
 RegisterNetEvent('atadmin:logger:client', function(kind, d)
     local src = source
     if type(kind) ~= 'string' or type(d) ~= 'table' then return end
     local now = GetGameTimer()
-    if lastEvt[src] and now - lastEvt[src] < 150 then return end -- anti flood
+    if lastEvt[src] and now - lastEvt[src] < 150 then return end
     lastEvt[src] = now
 
     if kind == 'vehEnter' and cv('vehicle') then
@@ -57,7 +61,7 @@ end)
 
 AddEventHandler('playerDropped', function() lastEvt[source] = nil end)
 
--- Commands typed in chat -------------------------------------------------------------
+
 AddEventHandler('chatMessage', function(src, author, text)
     if type(text) == 'string' and sub(text, 1, 1) == '/' and cv('chatcmd') and tonumber(src) and src > 0 then
         alog(src, 'at_ChatCommand', 'used chat command: ' .. clean(text, 200))
@@ -74,7 +78,7 @@ AddEventHandler('rconCommand', function(cmd, args)
     end
 end)
 
--- OneSync events ---------------------------------------------------------------------
+
 AddEventHandler('giveWeaponEvent', function(sender, data)
     if cv('weapon') then alog(tonumber(sender), 'at_Weapon', 'was given a weapon (hash ' .. clean(data and data.weaponType, 20) .. ')') end
 end)
@@ -102,6 +106,6 @@ AddEventHandler('entityCreated', function(ent)
     end
 end)
 
--- Resources --------------------------------------------------------------------------
+
 AddEventHandler('onResourceStart', function(res) if cv('resource') then alog('tx', 'at_Resource', 'resource started: ' .. clean(res, 60)) end end)
 AddEventHandler('onResourceStop', function(res) if cv('resource') then alog('tx', 'at_Resource', 'resource stopped: ' .. clean(res, 60)) end end)

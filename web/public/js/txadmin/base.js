@@ -1,8 +1,12 @@
-/* eslint-disable no-unused-vars */
-//================================================================
-//============================================= Settings & Helpers
-//================================================================
-//Settings & constants
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
+ 
+
+
+
+
 const REQ_TIMEOUT_SHORT = 1_500;
 const REQ_TIMEOUT_MEDIUM = 5_000;
 const REQ_TIMEOUT_LONG = 9_000;
@@ -10,7 +14,7 @@ const REQ_TIMEOUT_REALLY_LONG = 15_000;
 const REQ_TIMEOUT_REALLY_REALLY_LONG = 30_000;
 const SPINNER_HTML = '<div class="txSpinner">Loading...</div>';
 
-//Helpers
+
 const anyUndefined = (...args) => { return [...args].some((x) => (typeof x === 'undefined')); };
 const xss = (x) => {
     let tmp = document.createElement('div');
@@ -30,15 +34,15 @@ const convertMarkdown = (input, inline = false) => {
         .replaceAll('&amp;gt;', '&gt;');
 };
 
-//Navigates parent without refreshing the page
+
 const navigateParentTo = (href) => {
     return window.parent.postMessage({ type: 'navigateToPage', href});
 };
 
-//================================================================
-//================================================= Event Handlers
-//================================================================
-//Page load
+
+
+
+
 document.addEventListener('DOMContentLoaded', function(event) {
     if (typeof $.notifyDefaults !== 'undefined') {
         $.notifyDefaults({
@@ -73,9 +77,9 @@ document.addEventListener('DOMContentLoaded', function(event) {
 });
 
 
-//================================================================
-//================================================= Helper funcs
-//================================================================
+
+
+
 const checkApiLogoutRefresh = (data) => {
     if (data.logout === true) {
         window.parent.postMessage({ type: 'logoutNotice' });
@@ -86,16 +90,11 @@ const checkApiLogoutRefresh = (data) => {
     }
     return false;
 };
-//usage: if (checkApiLogoutRefresh(data)) return;
 
 
-/**
- * To display the markdown errors.
- * NOTE: likely deprecate when creating default api response handlers
- * @param {object} data
- * @param {object} notify
- * @returns
- */
+
+
+
 const updateMarkdownNotification = (data, notify) => {
     if (data.markdown === true) {
         let msgHtml = convertMarkdown(data.message, true);
@@ -111,7 +110,7 @@ const updateMarkdownNotification = (data, notify) => {
         notify.update('type', data.type);
         notify.update('message', msgHtml);
 
-        //since we can't change the duration with an update
+        
         setTimeout(() => {
             notify.update('progress', 0);
         }, 5000);
@@ -123,14 +122,14 @@ const updateMarkdownNotification = (data, notify) => {
     return false;
 };
 
-//Must be as close to a JQuery $.ajax() as possible
-//TODO: abstract a little bit more and use fetch
-//TODO: use the function above for all calls
-//NOTE: datatype is the expected return, we can probably remove it
-//NOTE: still one $.ajax at setup.html > setFavTemplatesCards
-//NOTE: to send json:
-//  data: JSON.stringify(data)
-//  contentType: 'application/json'
+
+
+
+
+
+
+
+
 const txAdminAPI = ({type, url, data, dataType, timeout, success, error}) => {
     if (anyUndefined(type, url)) return false;
 
@@ -140,7 +139,7 @@ const txAdminAPI = ({type, url, data, dataType, timeout, success, error}) => {
     success = success || (() => {});
     error = error || (() => {});
     const headers = {'X-TxAdmin-CsrfToken': (csrfToken) ? csrfToken : 'not_set'}
-    // console.log(`txAdminAPI Req to: ${url}`);
+    
     return $.ajax({type, url, timeout, data, dataType, success, error, headers});
 };
 
@@ -221,8 +220,8 @@ const txAdminPrompt = ({
     });
 };
 
-//Starts a notify which is expected to take long
-//This notify will keep being updated by adding dots at the end
+
+
 const startHoldingNotify = (awaitingMessage) => {
     const holdingHtml = (secs) => {
         const extraDots = '.'.repeat(secs);

@@ -1,3 +1,7 @@
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
 :root {
   --primary: #00bf8f !important;
   --secondary: #3ab8cd !important;
@@ -11,29 +15,12 @@
   background-color: #F0F1F4;
 }
 
-/**
- *  A dark theme for all, by GoatGeek#0001
- *
- *       _))
- *      > *\     _~
- *      `;'\\__-' \_
- *         | )  _ \ \
- *        / / ``   w w
- *       w w
- */
+ 
 body.theme--dark {
-  /*************************
-   * CORE UI MODIFICATIONS
-   *************************/
-  /***********************
-   * TXADMIN ELEMENTS
-   ***********************/
-  /**
-   * Deployment things
-   */
-  /**
-   * txAdmin player list
-   */
+   
+   
+   
+   
 }
 body.theme--dark, body.theme--dark .c-app, body.theme--dark .c-main, body.theme--dark .c-footer, body.theme--dark .c-header {
   background: rgba(0, 0, 0, 0);
@@ -320,7 +307,7 @@ body.theme--dark .playerlist .player .pname {
 }
 body.theme--dark .plheader {
   background-color: #35373c !important;
-}/*# sourceMappingURL=dark.css.map */
+} 
 :root{--primary:#8b5cf6!important}
 a{color:#a78bfa} a:hover{color:#c4b5fd}
 .btn-primary{background:linear-gradient(135deg,#7c3aed,#a855f7)!important;border-color:#a855f7!important}

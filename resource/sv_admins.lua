@@ -1,4 +1,8 @@
--- Prevent running in monitor mode
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_SERVER_MODE then return end
 
 if TX_LUACOMHOST == "invalid" or TX_LUACOMTOKEN == "invalid" then
@@ -11,16 +15,16 @@ if TX_LUACOMTOKEN == "removed" then
 end
 
 
--- =============================================
---    Lua Admin Manager
--- =============================================
 
--- Variables & Consts
+
+
+
+
 local failedAuths = {}
 local attemptCooldown = 15000
 
 
--- Handle auth failures
+
 local function handleAuthFail(src, reason)
     local srcString = tostring(src)
     TX_ADMINS[srcString] = nil
@@ -34,18 +38,18 @@ local function handleAuthFail(src, reason)
     })
 end
 
--- Handle menu auth requests
+
 RegisterNetEvent('txsv:checkIfAdmin', function()
     local src = source
     local srcString = tostring(source)
     debugPrint('Handling authentication request from player #'..srcString)
 
-    -- Rate Limiter
+
     if type(failedAuths[srcString]) == 'number' and failedAuths[srcString] + attemptCooldown > GetGameTimer() then
         return handleAuthFail(source, "too many auth attempts")
     end
 
-    -- Prepping http request
+
     local url = "http://"..TX_LUACOMHOST.."/auth/self"
     local headers = {
         ['Content-Type'] = 'application/json',
@@ -53,9 +57,9 @@ RegisterNetEvent('txsv:checkIfAdmin', function()
         ['X-TxAdmin-Identifiers'] = table.concat(GetPlayerIdentifiers(src), ',')
     }
 
-    -- Making http request
+
     PerformHttpRequest(url, function(httpCode, data, resultHeaders)
-        -- Validating response
+
         local resp = json.decode(data)
         if not resp then
             return handleAuthFail(src, "invalid response")
@@ -70,7 +74,7 @@ RegisterNetEvent('txsv:checkIfAdmin', function()
             resp.permissions = {}
         end
 
-        -- Setting up admin
+
         local adminTag = "[#"..src.."] "..resp.name
         debugPrint(("^2Authenticated admin ^5%s^2 with permissions: %s"):format(
             src,
@@ -94,17 +98,17 @@ RegisterNetEvent('txsv:checkIfAdmin', function()
 end)
 
 
--- Remove admin from table when disconnected
+
 AddEventHandler('playerDropped', function()
     TX_ADMINS[tostring(source)] = nil
 end)
 
 
--- Handle updated admin list
+
 AddEventHandler('txAdmin:events:adminsUpdated', function(onlineAdminIDs)
     debugPrint('^3Admins list updated. Online admins: ' .. json.encode(onlineAdminIDs))
 
-    -- Collect old and new admin IDs as key to prevent duplicate
+
     local refreshAdminIds = {}
     for id, _ in pairs(TX_ADMINS) do
         refreshAdminIds[id] = true
@@ -114,16 +118,16 @@ AddEventHandler('txAdmin:events:adminsUpdated', function(onlineAdminIDs)
     end
     debugPrint('^3Forcing clients to re-auth')
 
-    -- Resetting all admin permissions and rate limiter
+
     TX_ADMINS = {}
     failedAuths = {}
 
-    -- Informing clients that they need to reauth
+
     for id, _ in pairs(refreshAdminIds) do
         TriggerClientEvent('txcl:reAuth', tonumber(id))
     end
 
-    -- Broadcasting the invalidation of all admins
+
     TriggerEvent('txAdmin:events:adminAuth', {
         netid = -1,
         isAdmin = false,

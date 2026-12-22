@@ -1,4 +1,8 @@
--- atAdmin Advanced Logger (client)
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 local function cv(n) return GetConvarInt('atadmin_log_' .. n, 1) == 1 end
 local function send(k, d) TriggerServerEvent('atadmin:logger:client', k, d) end
 
@@ -29,7 +33,7 @@ CreateThread(function()
     end
 end)
 
--- kills / damage dealt to other players
+
 AddEventHandler('gameEventTriggered', function(name, args)
     if name ~= 'CEventNetworkEntityDamage' then return end
     local victim, attacker, weapon, fatal = args[1], args[2], args[7], args[6] == 1
@@ -41,7 +45,7 @@ AddEventHandler('gameEventTriggered', function(name, args)
     elseif cv('damage') then send('damage', { victim = sid, weapon = wname }) end
 end)
 
--- shooting summary (batched, one log per burst)
+
 CreateThread(function()
     local shots, wp = 0, nil
     while true do
@@ -55,7 +59,7 @@ CreateThread(function()
     end
 end)
 
--- weapon switches
+
 CreateThread(function()
     local last = 0
     while true do

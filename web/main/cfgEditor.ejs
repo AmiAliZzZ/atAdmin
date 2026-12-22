@@ -1,7 +1,11 @@
+<%#
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+%>
 <%- await include('parts/header.ejs', locals) %>
 
-<!-- Page CSS -->
-<!-- <link rel="stylesheet" href="css/codemirror.css"> -->
+
+
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.61.1/codemirror.min.css" 
     integrity="sha512-xIf9AdJauwKIVtrVRZ0i4nHP61Ogx9fSRAkCLecmE2dL/U8ioWpDvFCAy4dcfecN72HHB9+7FfQj3aiO68aaaw==" 
     crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -14,7 +18,7 @@
         height: calc(100vh - 250px);
     }
 
-    /* https://codemirror.net/5/addon/dialog/dialog.css */
+     
     .CodeMirror-dialog {
         position: absolute;
         left: 0; right: 0;
@@ -45,12 +49,12 @@
     }
 </style>
 
-<!-- Hacky hack but ok, no time to do it better: -->
+
 <% if (!isWebInterface) { %>
     <style>.CodeMirror{height: calc(100vh - 150px);}</style>
 <% } %>
 
-<!-- CFG Editor -->
+
 <div class="row justify-content-md-center">
     <div class="col-lg-12 col-xl-11 mw-col8">
         <textarea id="codeMirrorTarget" style="height: calc(100vh - 250px); width: 100%;"
@@ -81,7 +85,7 @@
 <script src="<%= resourcePath %>js/codeEditor/search.js?txVer=<%= txAdminVersion %>"></script>
 
 <script>
-    //============================================== CodeMirror & Hook Setup
+    
     const saveButton = document.getElementById('cfgEditor-save');
 
     window.onload = function () {
@@ -90,7 +94,7 @@
             mode: "fivem-cfg",
             lineNumbers: true,
             lineWrapping: true,
-            theme: "lucario" //NOTE: I modified the theme a bit
+            theme: "lucario" 
         });
 
         window.addEventListener("keydown", (event) => {
@@ -105,7 +109,7 @@
     };
 
 
-    //============================================== Save action
+    
     saveButton.onclick = () =>  {
         const cfgData = window.CMInstance.getValue();
         if(cfgData.length < 1024){

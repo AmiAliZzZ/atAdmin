@@ -1,3 +1,7 @@
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
 local rad = math.rad
 local sin = math.sin
 local cos = math.cos
@@ -52,7 +56,7 @@ function IsGamepadControl()
   if IS_FIVEM then
     return not IsUsingKeyboard(2)
   else
-    return not Citizen.InvokeNative(0xA571D46727E2B718, 2) -- IsUsingKeyboardAndMouse
+    return not Citizen.InvokeNative(0xA571D46727E2B718, 2)
   end
 end
 

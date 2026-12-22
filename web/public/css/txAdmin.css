@@ -1,11 +1,15 @@
-/* Footer */
+/*
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+*/
+ 
 .credit-links {
     font-weight: 600;
     color: #23282c;
 }
 
 
-/* Missing tooltip stuff */
+ 
 .tooltip[data-popper-placement^=top] .tooltip-arrow, .tooltip[data-popper-placement^=bottom] .tooltip-arrow {
     width: .8rem;
     height: .4rem;
@@ -33,7 +37,7 @@
 }
 
 
-/* General responsivity */
+ 
 @media (min-width: 1200px){
     .dashboard-card{
         max-width: 460px !important;
@@ -63,7 +67,7 @@
 }
 
 
-/* General tweeks */
+ 
 .fix-pill-form {
     margin-top: 0.3rem;
     margin-bottom: 0;
@@ -94,7 +98,7 @@ option:disabled {
     text-shadow: 0 0 5px rgba(0,0,0,0.5) !important;
 }
 .attentionText {
-    /* background-color: #a7d4ff !important; */
+     
 }
 .permsCheckbox:checked+label {
     font-weight: bold;
@@ -116,14 +120,14 @@ option:disabled {
 }
 
 .table td, .table th {
-    vertical-align: unset; /* it was top */
+    vertical-align: unset;  
 }
 .table-sm td, .table-sm th {
-    padding: 0.3rem 0.6rem; /* it was 0.3rem all sides */
+    padding: 0.3rem 0.6rem;  
 }
 
 
-/* Theme dependant */
+ 
 .show-dark-mode {
     display: none;
 }
@@ -137,8 +141,8 @@ option:disabled {
     display: none;
 }
 
-/* Console/Log marks */
-/* https://flatuicolors.com/palette/us */
+ 
+ 
 .consoleMark-cmd {background-color: #ffeaa7;}
 .consoleMark-error {background-color: #ffbfa7;}
 .consoleMark-info {background-color: #a7d4ff;}
@@ -146,10 +150,10 @@ option:disabled {
 mark {background-color: #ffeaa7;}
 
 
-/* Playerlist */
+ 
 @media (min-width: 1199.98px) {
     .playerlist{
-        /* 56+36 = 92 +4*/
+         
         position: relative;
         height: calc(100vh - 96px);
     }
@@ -162,7 +166,7 @@ mark {background-color: #ffeaa7;}
         top: 56px !important;
     }
     .playerlist{
-        /* 56+56+36 = 148*/
+         
         position: relative;
         height: calc(100vh - 152px);
     }
@@ -205,7 +209,7 @@ mark {background-color: #ffeaa7;}
 }
 
 
-/* Scrollable PRE */
+ 
 .thin-scroll {
     overflow: scroll;
     margin-right: 6px;
@@ -232,7 +236,7 @@ mark {background-color: #ffeaa7;}
 }
 
 
-/* Player info modal */
+ 
 #modPlayer > .modal-dialog {
     max-width: 620px;
 }
@@ -266,8 +270,8 @@ mark {background-color: #ffeaa7;}
     margin-bottom: 2px !important;
 }
 
-/* Player DB actions (players page + modal) */
-/* NOTE: this should not be here, but we will refactor the Web UI soon anyways */
+ 
+ 
 .logEntry{
     color: #768192;
     padding: .15rem 0.55rem;
@@ -301,7 +305,7 @@ mark {background-color: #ffeaa7;}
 }
 
 
-/* HR Separator */
+ 
 .hrsep {
     display: flex;
     align-items: center;
@@ -328,7 +332,7 @@ mark {background-color: #ffeaa7;}
 }
 
 
-/* Spinner */
+ 
 .txSpinner,
 .txSpinner:before,
 .txSpinner:after {
@@ -399,9 +403,9 @@ mark {background-color: #ffeaa7;}
     }
 }
 
-/* Necessary for the scrollbar  */
+ 
 #mainbody {
-    /* 56+50 = 106 +4 */
+     
     position: relative;
     height: calc(100vh - 110px);
     padding-top: unset;
@@ -416,7 +420,7 @@ pre.thin-scroll{
 }
 
 
-/* AutoScroll Toggler */
+ 
 #autoScrollDiv {
     position: absolute; 
     bottom: calc((24px * 3) + 12px);
@@ -491,7 +495,7 @@ pre.thin-scroll{
 }
 
 
-/* Shadcn patches for the light mode */
+ 
 body {
     background-color: #0000 !important;
 }
@@ -505,7 +509,7 @@ body {
         var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
-/* ===================== atAdmin Purple Theme ===================== */
+ 
 :root{--at-purple:#8b5cf6;--at-purple-2:#a855f7;--at-purple-dark:#6d28d9;--at-glow:rgba(168,85,247,.65)}
 .at-beta{margin-left:.5rem;padding:1px 7px;font-size:.6rem;font-weight:800;letter-spacing:.12em;color:#fff;border-radius:999px;
   background:linear-gradient(135deg,#7c3aed,#c026d3);border:1px solid rgba(255,255,255,.35);

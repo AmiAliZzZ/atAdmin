@@ -1,12 +1,16 @@
--- Prevent running in monitor mode
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_SERVER_MODE then return end
--- Prevent running if menu is disabled
+
 if not TX_MENU_ENABLED then return end
 
---- Determine if a source has a given permission
----@param source number
----@param reqPerm string
----@return boolean
+
+
+
+
 function PlayerHasTxPermission(source, reqPerm)
   local allow = false
   local admin = TX_ADMINS[tostring(source)]

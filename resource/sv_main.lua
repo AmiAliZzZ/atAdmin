@@ -1,7 +1,11 @@
--- Prevent running in monitor mode
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_SERVER_MODE then return end
 
---Helpers
+
 local function logError(x)
     txPrint("^1" .. x)
 end
@@ -16,17 +20,17 @@ if GetCurrentResourceName() ~= "monitor" then
 end
 
 
--- =============================================
--- MARK: Variables stuff
--- =============================================
+
+
+
 TX_ADMINS = {}
 TX_PLAYERLIST = {}
 TX_LUACOMHOST = GetConvar("txAdmin-luaComHost", "invalid")
 TX_LUACOMTOKEN = GetConvar("txAdmin-luaComToken", "invalid")
-TX_VERSION = GetResourceMetadata(GetCurrentResourceName(), 'version') -- for now, only used in the start print
+TX_VERSION = GetResourceMetadata(GetCurrentResourceName(), 'version')
 TX_IS_SERVER_SHUTTING_DOWN = false
 
--- Checking convars
+
 if TX_LUACOMHOST == "invalid" or TX_LUACOMTOKEN == "invalid" then
     txPrint('^1API Host or Pipe Token ConVars not found. Do not start this resource if not using txAdmin.')
     return
@@ -36,9 +40,9 @@ if TX_LUACOMTOKEN == "removed" then
     return
 end
 
--- Erasing the token convar for security reasons, and then restoring it if debug mode.
--- The convar needs to be reset on first tick to prevent other resources from reading it.
--- We actually need to wait two frames: one for convar replication, one for debugPrint.
+
+
+
 SetConvar("txAdmin-luaComToken", "removed")
 CreateThread(function()
     Wait(0)
@@ -48,9 +52,9 @@ CreateThread(function()
 end)
 
 
--- =============================================
--- MARK: Heartbeat functions
--- =============================================
+
+
+
 local httpHbUrl = "http://" .. TX_LUACOMHOST .. "/intercom/monitor"
 local httpHbPayload = json.encode({ txAdminToken = TX_LUACOMTOKEN })
 local hbReturnData = '{"error": "no data cached in sv_main.lua"}'
@@ -71,7 +75,7 @@ local function FD3HeartBeat()
     PrintStructuredTrace(fd3HbPayload)
 end
 
--- HTTP request handler
+
 local notFoundResponse = json.encode({ error = 'route not found' })
 local function handleHttp(req, res)
     res.writeHead(200, { ["Content-Type"] = "application/json" })
@@ -84,19 +88,19 @@ local function handleHttp(req, res)
 end
 
 
--- =============================================
--- MARK: Commands
--- =============================================
 
---- Simple stdout reply just to make sure the resource is alive
---- this is only used in debug
+
+
+
+
+
 local function txaPing(source, args)
     txPrint("Pong! (txAdmin resource is running)")
     CancelEvent()
 end
 
 
---- Kick all players
+
 local function txaKickAll(source, args)
     if args[1] == nil then
         args[1] = 'no reason provided'
@@ -111,9 +115,9 @@ local function txaKickAll(source, args)
 end
 
 
---- Get all resources/statuses and report back to txAdmin
+
 local function txaReportResources(source, args)
-    --Prepare resources list
+
     local resources = {}
     local max = GetNumResources() - 1
     for i = 0, max do
@@ -129,7 +133,7 @@ local function txaReportResources(source, args)
         resources[#resources+1] = currentRes
     end
 
-    --Send to txAdmin
+
     local url = "http://"..TX_LUACOMHOST.."/intercom/resources"
     local exData = {
         txAdminToken = TX_LUACOMTOKEN,
@@ -145,14 +149,14 @@ local function txaReportResources(source, args)
 end
 
 
---- Setter for the txAdmin-debugMode convar and TX_DEBUG_MODE global variable
+
 local function txaSetDebugMode(source, args)
-    -- prevent execution from admins or resources
+
     if source ~= 0 or GetInvokingResource() ~= nil then return end
-    -- validating argument
+
     if args[1] == nil then return end
 
-    -- changing mode
+
     if args[1] == '1' then
         TX_DEBUG_MODE = true
         txPrint("^1!! Debug Mode enabled via console !!")
@@ -167,9 +171,9 @@ local function txaSetDebugMode(source, args)
 end
 
 
--- =============================================
--- MARK: Events handling
--- =============================================
+
+
+
 local txServerName = GetConvar("txAdmin-serverName", "txAdmin")
 local cvHideAdminInPunishments = GetConvarBool('txAdmin-hideAdminInPunishments')
 local cvHideAdminInMessages = GetConvarBool('txAdmin-hideAdminInMessages')
@@ -179,8 +183,8 @@ local cvHideWarning = GetConvarBool('txAdmin-hideDefaultWarning')
 local cvHideScheduledRestartWarning = GetConvarBool('txAdmin-hideDefaultScheduledRestartWarning')
 TX_EVENT_HANDLERS = {}
 
---- Handler for announcement events
---- Broadcast admin message to all players
+
+
 TX_EVENT_HANDLERS.announcement = function(eventData)
     local authorName = cvHideAdminInMessages and txServerName or eventData.author or 'anonym'
     if not cvHideAnnouncement then
@@ -190,8 +194,8 @@ TX_EVENT_HANDLERS.announcement = function(eventData)
 end
 
 
---- Handler for scheduled restarts event
---- Broadcast through an announcement that the server will restart in XX minutes
+
+
 TX_EVENT_HANDLERS.scheduledRestart = function(eventData)
     if not cvHideScheduledRestartWarning then
         TriggerClientEvent('txcl:showAnnouncement', -1, eventData.translatedMessage, 'txAdmin')
@@ -200,8 +204,8 @@ TX_EVENT_HANDLERS.scheduledRestart = function(eventData)
 end
 
 
---- Handler for player DM event
---- Sends a direct message from an admin to a player
+
+
 TX_EVENT_HANDLERS.playerDirectMessage = function(eventData)
     local authorName = cvHideAdminInMessages and txServerName or eventData.author or 'anonym'
     if not cvHideDirectMessage then
@@ -211,15 +215,15 @@ TX_EVENT_HANDLERS.playerDirectMessage = function(eventData)
 end
 
 
---- Handler for player kicked event
+
 TX_EVENT_HANDLERS.playerKicked = function(eventData)
-    Wait(0) -- give other resources a chance to read player data
+    Wait(0)
     DropPlayer(eventData.target, '[txAdmin] ' .. eventData.reason)
 end
 
 
---- Handler for player warned event
---- Warn specific player via server ID
+
+
 local pendingWarnings = {}
 TX_EVENT_HANDLERS.playerWarned = function(eventData, isWarningNew)
     if isWarningNew == nil then isWarningNew = true end
@@ -253,7 +257,7 @@ TX_EVENT_HANDLERS.playerWarned = function(eventData, isWarningNew)
     ))
 end
 
--- Event so the client can ack the warning
+
 RegisterNetEvent('txsv:ackWarning', function(actionId)
     if pendingWarnings[tostring(source)] == actionId then
         PrintStructuredTrace(json.encode({
@@ -264,7 +268,7 @@ RegisterNetEvent('txsv:ackWarning', function(actionId)
     end
 end)
 
--- Remove any pending warnings when a player leaves
+
 AddEventHandler('playerDropped', function()
     local srcStr = tostring(source)
     local pendingActionId = pendingWarnings[srcStr]
@@ -279,10 +283,10 @@ AddEventHandler('playerDropped', function()
 end)
 
 
---- Handler for the player banned event
---- Ban player(s) via netid or identifiers
+
+
 TX_EVENT_HANDLERS.playerBanned = function(eventData)
-    Wait(0) -- give other resources a chance to read player data
+    Wait(0)
     local kickCount = 0
     for _, playerID in pairs(GetPlayers()) do
         local identifiers = GetPlayerIdentifiers(playerID)
@@ -310,8 +314,8 @@ TX_EVENT_HANDLERS.playerBanned = function(eventData)
 end
 
 
---- Handler for the imminent shutdown event
---- Kicks all players and lock joins in preparation for server shutdown
+
+
 TX_EVENT_HANDLERS.serverShuttingDown = function(eventData)
     txPrint('Server shutdown imminent. Kicking all players.')
     TX_IS_SERVER_SHUTTING_DOWN = true
@@ -322,17 +326,17 @@ TX_EVENT_HANDLERS.serverShuttingDown = function(eventData)
 end
 
 
---- Command that receives all incoming tx events and dispatches 
---- it to the respective event handler
+
+
 local function txaEvent(source, args)
-    -- sanity check
+
     if type(args[1]) ~= 'string' or type(args[2]) ~= 'string' then
         return logError('Invalid arguments for txaEvent')
     end
-    -- prevent execution from admins or resources
+
     if source ~= 0 or GetInvokingResource() ~= nil then return end
 
-    -- processing event
+
     local eventName = unDeQuote(args[1])
     local eventData = json.decode(unDeQuote(args[2]))
     TriggerEvent('txAdmin:events:' .. eventName, eventData)
@@ -344,11 +348,11 @@ local function txaEvent(source, args)
 end
 
 
--- =============================================
--- MARK: Player connecting handler
--- =============================================
+
+
+
 local function handleConnections(name, setKickReason, d)
-    -- if server is shutting down
+
     if TX_IS_SERVER_SHUTTING_DOWN then
         CancelEvent()
         setKickReason("[txAdmin] Server is shutting down, try again in a few seconds.")
@@ -360,7 +364,7 @@ local function handleConnections(name, setKickReason, d)
         d.defer()
         Wait(0)
 
-        --Preparing vars and making sure we do have indentifiers
+
         local url = "http://"..TX_LUACOMHOST.."/player/checkJoin"
         local exData = {
             txAdminToken = TX_LUACOMTOKEN,
@@ -368,25 +372,25 @@ local function handleConnections(name, setKickReason, d)
             playerHwids = GetPlayerTokens(player),
             playerName = name
         }
-        -- [FIX] Players with no identifiers are allowed to join (no ban/whitelist lookup is possible for them)
+
         if #exData.playerIds < 1 then
             d.done()
             return
         end
 
-        --Attempt to validate the user
+
         d.update("\n[txAdmin] Checking banlist/whitelist... (0/5)")
         CreateThread(function()
             local attempts = 0
             local isDone = false;
-            --Do 5 attempts (2.5 mins)
+
             while isDone == false and attempts < 5 do
                 attempts = attempts + 1
                 d.update("\n[txAdmin] Checking banlist/whitelist... ("..attempts.."/5)")
                 PerformHttpRequest(url, function(httpCode, rawData, resultHeaders)
                     if isDone then return end
-                    -- rawData = nil
-                    -- httpCode = 408
+
+
 
                     if not rawData or httpCode ~= 200 then
                         logError("Checking banlist/whitelist failed with code "..httpCode.." and message: "..tostring(rawData))
@@ -407,10 +411,10 @@ local function handleConnections(name, setKickReason, d)
                         end
                     end
                 end, 'POST', json.encode(exData), {['Content-Type']='application/json'})
-                Wait(30000) --30s
+                Wait(30000)
             end
 
-            --Block client if failed
+
             if not isDone then
                 d.done("\n[txAdmin] Failed to validate your banlist/whitelist status. Try again in a few minutes.")
                 isDone = true
@@ -421,11 +425,11 @@ local function handleConnections(name, setKickReason, d)
 end
 
 
--- =============================================
--- MARK: Setup threads and commands & main stuff
--- =============================================
 
--- All commands & handlers
+
+
+
+
 RegisterCommand("txaPing", txaPing, true)
 RegisterCommand("txaKickAll", txaKickAll, true)
 RegisterCommand("txaEvent", txaEvent, true)
@@ -434,7 +438,7 @@ RegisterCommand("txaSetDebugMode", txaSetDebugMode, true)
 AddEventHandler('playerConnecting', handleConnections)
 SetHttpHandler(handleHttp)
 
--- HeartBeat functions are separated in case one hangs
+
 CreateThread(function()
     while true do
         HTTPHeartBeat()

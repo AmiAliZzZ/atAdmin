@@ -1,8 +1,12 @@
--- Prevent running in monitor mode
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_SERVER_MODE then return end
 
---NOTE: although quite a lot of this is used on the menu, this must run even if the menu is disabled
---because the locale applies to warns and notifications, as well as notification position
+
+
 
 local ServerCtxObj = {
   oneSync = {
@@ -16,17 +20,17 @@ local ServerCtxObj = {
   switchPageKey = '',
   txAdminVersion = '',
   alignRight = false,
-  announceNotiPos = '', -- top-center, top-right, top-left, bottom-center, bottom-right, bottom-left
+  announceNotiPos = '',
 }
 
 local function getCustomLocaleData()
-  --Get convar
+
   local filePath = GetConvar('txAdmin-localeFile', 'false')
   if filePath == 'false' then
     return false
   end
 
-  -- Get file data
+
   local fileHandle = io.open(filePath, "rb")
   if not fileHandle then
     txPrint('^1WARNING: failed to load custom locale from path: '..filePath)
@@ -35,7 +39,7 @@ local function getCustomLocaleData()
   local fileData = fileHandle:read "*a"
   fileHandle:close()
 
-  -- Parse and validate data
+
   local locale = json.decode(fileData)
   if
     not locale
@@ -47,7 +51,7 @@ local function getCustomLocaleData()
     return false
   end
 
-  -- Build response
+
   debugPrint('^2Loaded custom locale file.')
   return {
     ['$meta'] = locale['$meta'],
@@ -66,8 +70,8 @@ local function syncServerCtx()
     ServerCtxObj.oneSync.status = false
   end
 
-  -- Convar must match the event.code *EXACTLY* as shown on this site
-  -- https://keycode.info/
+
+
   local switchPageKey = GetConvar('txAdmin-menuPageKey', 'Tab')
   ServerCtxObj.switchPageKey = switchPageKey
 
@@ -77,17 +81,17 @@ local function syncServerCtx()
   local txAdminVersion = GetConvar('txAdmin-version', '0.0.0')
   ServerCtxObj.txAdminVersion = txAdminVersion
 
-  -- Default '' in fxServer
+
   local svProjectName = GetConvar('sv_projectname', '')
   if svProjectName ~= '' then
     ServerCtxObj.projectName = svProjectName
   end
 
-  -- Default 30 in fxServer
+
   local svMaxClients = GetConvarInt('sv_maxclients', 30)
   ServerCtxObj.maxClients = svMaxClients
 
-  -- Custom locale
+
   local txAdminLocale = GetConvar('txAdmin-locale', 'en')
   ServerCtxObj.locale = txAdminLocale
   if txAdminLocale == 'custom' then
@@ -97,7 +101,7 @@ local function syncServerCtx()
   end
 
   local announceNotiPos = GetConvar('txAdmin-menuAnnounceNotiPos', 'top-center')
-  -- verify we have a valid position type
+
   if announceNotiPos == 'top-center' or announceNotiPos == 'top-right' or announceNotiPos == 'top-left' or announceNotiPos == 'bottom-center' or announceNotiPos == 'bottom-right' or announceNotiPos == 'bottom-left' then
     ServerCtxObj.announceNotiPos = announceNotiPos
   else
@@ -109,7 +113,7 @@ local function syncServerCtx()
   debugPrint('Updated ServerCtx.')
   GlobalState.txAdminServerCtx = ServerCtxObj
 
-  -- Telling admins that the server context changed
+
   for adminID, _ in pairs(TX_ADMINS) do
     TriggerClientEvent('txcl:setServerCtx', adminID, ServerCtxObj)
   end
@@ -120,8 +124,8 @@ RegisterNetEvent('txsv:req:serverCtx', function()
   TriggerClientEvent('txcl:setServerCtx', src, ServerCtxObj)
 end)
 
--- Everytime the txAdmin convars are changed this event will fire
--- Therefore, lets update global state with that.
+
+
 AddEventHandler('txAdmin:events:configChanged', function()
   debugPrint('configChanged event triggered, syncing GlobalState')
   syncServerCtx()
@@ -129,8 +133,8 @@ end)
 
 
 CreateThread(function()
-  -- If we don't wait for two ticks there is some race condition that
-  -- sometimes prevents debugPrint lmao
+
+
   Wait(0)
   syncServerCtx()
 end)

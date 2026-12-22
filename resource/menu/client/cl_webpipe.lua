@@ -1,32 +1,36 @@
--- Prevent running if menu is disabled
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_MENU_ENABLED then return end
 
--- =============================================
---  This file contains all Client WebPipe logic.
---  It is used to pass NUI HTTP reqs to txAdmin
--- =============================================
 
--- Vars
+
+
+
+
+
 local pipeReturnCallbacks = {}
 local pipeCallbackCounter = 1
 local menuCloseGracePeriod = 750
 
----@class StaticCacheEntry
----@field body string
----@field headers string
 
----@class StaticCacheData : table<string, StaticCacheEntry>
+
+
+
+
 local staticCacheData = {}
 
--- catching all NUI requests for https://monitor/WebPipe/
+
 RegisterRawNuiCallback('WebPipe', function(req, cb)
     local path = req.path
     local headers = req.headers
     local body = req.body
     local method = req.method
 
-    --Check if the menu is accessible and visible, otherwise it might be a CSRF attempt
-    --Does not trigger within a 750ms grace period after the menu is closed
+
+
     if
         (not menuIsAccessible or not isMenuVisible)
         and (GetGameTimer() - tsLastMenuClose) > menuCloseGracePeriod
@@ -40,7 +44,7 @@ RegisterRawNuiCallback('WebPipe', function(req, cb)
     end
     debugPrint(("^3WebPipe[^1%d^3]^0 ^2%s ^4%s^0"):format(pipeCallbackCounter, method, path))
 
-    -- Check for CSRF attempt
+
     if not IsNuiRequestOriginValid(headers) then
         debugPrint(("^3WebPipe[^1%d^3]^0 ^1invalid origin^0"):format(pipeCallbackCounter))
         return cb({
@@ -49,7 +53,7 @@ RegisterRawNuiCallback('WebPipe', function(req, cb)
         })
     end
 
-    -- Check if the request is cached
+
     if staticCacheData[path] ~= nil then
         debugPrint(("^3WebPipe[^1%d^3]^0 ^2answered from cache!"):format(pipeCallbackCounter))
         local cacheEntry = staticCacheData[path]
@@ -72,7 +76,7 @@ RegisterRawNuiCallback('WebPipe', function(req, cb)
 end)
 
 
--- receive the http responses from server
+
 RegisterNetEvent('txcl:webpipe:resp', function(callbackId, statusCode, body, headers)
     local ret = pipeReturnCallbacks[callbackId]
     if not ret then return end

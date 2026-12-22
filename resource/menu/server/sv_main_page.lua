@@ -1,12 +1,16 @@
--- Prevent running in monitor mode
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_SERVER_MODE then return end
--- Prevent running if menu is disabled
+
 if not TX_MENU_ENABLED then return end
 
--- =============================================
---  This file is for server side handlers related to
---  actions defined on Menu's "Main Page"
--- =============================================
+
+
+
+
 
 RegisterNetEvent('txsv:req:tpToWaypoint', function()
   local src = source
@@ -53,8 +57,8 @@ RegisterNetEvent('txsv:req:healEveryone', function()
   local allow = PlayerHasTxPermission(src, 'players.heal')
   TriggerEvent('txsv:logger:menuEvent', src, 'healAll', true)
   if allow then
-    -- For use with third party resources that handle players
-    -- 'revive state' standalone from health (esx-ambulancejob, qb-ambulancejob, etc)
+
+
     TriggerEvent('txAdmin:events:healedPlayer', {id = -1})
     TriggerClientEvent('txcl:heal', -1)
   end
@@ -65,8 +69,8 @@ RegisterNetEvent('txsv:req:healMyself', function()
   local allow = PlayerHasTxPermission(src, 'players.heal')
   TriggerEvent('txsv:logger:menuEvent', src, 'healSelf', allow)
   if allow then
-    -- For use with third party resources that handle players
-    -- 'revive state' standalone from health (esx-ambulancejob, qb-ambulancejob, etc)
+
+
     TriggerEvent('txAdmin:events:healedPlayer', {id = src})
     TriggerClientEvent('txcl:heal', src)
   end
@@ -82,9 +86,9 @@ RegisterNetEvent('txsv:req:healPlayer', function(id)
   if allow then
     local ped = GetPlayerPed(id)
     if ped then
-      -- For use with third party resources that handle players
-      -- 'revive state' standalone from health (esx-ambulancejob, qb-ambulancejob, etc)
-      -- TriggerEvent('txAdmin:healedPlayer', id)
+
+
+
       TriggerEvent('txAdmin:events:healedPlayer', {id = id})
       TriggerClientEvent('txcl:heal', id)
     end
@@ -101,9 +105,9 @@ RegisterNetEvent('txsv:req:showPlayerIDs', function(enabled)
   end
 end)
 
----@param x number|nil
----@param y number|nil
----@param z number|nil
+
+
+
 RegisterNetEvent('txsv:req:tpToCoords', function(x, y, z)
   local src = source
   if type(x) ~= 'number' or type(y) ~= 'number' or type(z) ~= 'number' then

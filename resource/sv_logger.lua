@@ -1,23 +1,27 @@
--- Prevent running in monitor mode
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_SERVER_MODE then return end
 
 
--- =============================================
---  Logger
--- =============================================
 
--- Micro optimization & variables
+
+
+
+
 local sub = string.sub
 local ostime = os.time
 local tonumber = tonumber
 local loggerBuffer = {}
 
 
---- function logger
---- Sends logs through fd3 to the server & displays the logs on the panel.
----@param src number the source of the player who did the action, or 'tx' if internal
----@param type string the action type
----@param data table|nil the event data
+
+
+
+
+
 local function logger(src, type, data)
     loggerBuffer[#loggerBuffer+1] = {
         src = src,
@@ -27,12 +31,12 @@ local function logger(src, type, data)
 end
 
 
--- send all of the buffered logs every second
+
 CreateThread(function()
     while true do
         Wait(1000)
         if #loggerBuffer > 0 then
-            -- Adding timestamp with fake ms to log entries
+
             local ts = ostime() * 1000
             for i = 1, #loggerBuffer do
                 if i <= 999 then
@@ -42,7 +46,7 @@ CreateThread(function()
                 end
             end
 
-            --Sending logs via FD3 and resetting buffer
+
             local payload = json.encode({
                 type = 'txAdminLogData',
                 logs = loggerBuffer
@@ -53,7 +57,7 @@ CreateThread(function()
     end
 end)
 
---Send initial data
+
 CreateThread(function()
     local resList = {}
     local resCount = GetNumResources() - 1
@@ -70,20 +74,20 @@ CreateThread(function()
     end
 
     logger('tx', 'LoggerStarted', {
-        --txAdmin.statsManager.playerDrops data
+
         gameName = GetConvar('gamename', 'gta5'),
         gameBuild = GetConvar('sv_enforceGameBuild', 'invalid'),
         fxsVersion = GetConvar('version', 'invalid'),
         resources = resList,
 
-        --not being used anywhere for now
+
         projectName = GetConvar('sv_projectName', 'invalid')
-        --NOTE: unmfortunately its not possible to retrieve the server icon
+
     })
 end)
 
 
--- Explosion handler
+
 local function isInvalid(property, invalidType)
     return (property == nil or property == invalidType)
 end
@@ -106,7 +110,7 @@ AddEventHandler('explosionEvent', function(source, ev)
 end)
 
 
--- An internal server handler, this is NOT exposed to the client
+
 local function getLogPlayerName(src)
     if type(src) == 'number' then 
         local name = sub(GetPlayerName(src) or "unknown", 1, 75)
@@ -120,7 +124,7 @@ AddEventHandler('txsv:logger:menuEvent', function(source, action, allowed, data)
     if not allowed then return end
     local message
 
-    --SELF menu options
+
     if action == 'playerModeChanged' then
         if data == 'godmode' then
             message = "enabled god mode"
@@ -171,7 +175,7 @@ AddEventHandler('txsv:logger:menuEvent', function(source, action, allowed, data)
         if type(data) ~= 'number' then return end
         message = "cleared an area with ".. data .."m radius"
 
-    --INTERACTION modal options
+
     elseif action == 'spectatePlayer' then
         message = 'started spectating player ' .. getLogPlayerName(data)
 
@@ -192,7 +196,7 @@ AddEventHandler('txsv:logger:menuEvent', function(source, action, allowed, data)
     elseif action == 'summonPlayer' then
         message = "summoned player " .. getLogPlayerName(data)
 
-    --TROLL modal options
+
     elseif action == 'drunkEffect' then
         message = "triggered drunk effect on " .. getLogPlayerName(data)
 
@@ -210,7 +214,7 @@ AddEventHandler('txsv:logger:menuEvent', function(source, action, allowed, data)
             message = "turned show player IDs off"
         end
 
-    --In case of unknown event
+
     else
         logger(source, 'DebugMessage', "unknown menu event "..action)
         return
@@ -222,7 +226,7 @@ AddEventHandler('txsv:logger:menuEvent', function(source, action, allowed, data)
     })
 end)
 
--- Extra handlers
+
 RegisterNetEvent('txsv:logger:deathEvent', function(killer, cause)
     local logData = {
         cause = cause,
@@ -231,13 +235,13 @@ RegisterNetEvent('txsv:logger:deathEvent', function(killer, cause)
     logger(source, 'DeathNotice', logData)
 end)
 
---FIXME: deprecate or allow server commands
---FIXME: didn't migrate to keep compatibility with external calls
+
+
 RegisterNetEvent('txaLogger:CommandExecuted', function(data)
     logger(source, 'CommandExecuted', data)
 end)
 
---FIXME: didn't migrate to keep compatibility with external calls
+
 RegisterNetEvent('txaLogger:DebugMessage', function(data)
     logger(source, 'DebugMessage', data)
 end)

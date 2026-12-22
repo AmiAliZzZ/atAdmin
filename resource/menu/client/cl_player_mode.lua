@@ -1,10 +1,14 @@
--- Prevent running if menu is disabled
+--[[
+for more info github.com/AmirALiZzZ
+AmirALiZzZ
+]]
+
 if not TX_MENU_ENABLED then return end
 
--- ===============
---  This file contains functionality purely related
---  to player modes (noclip, godmode, super jump)
--- ===============
+
+
+
+
 
 local noClipEnabled = false
 local superJumpEnabled = false
@@ -17,7 +21,7 @@ local function toggleSuperJump(enabled)
             local Wait = Wait
             local pid = PlayerId()
             local ped = PlayerPedId()
-            -- loop to keep player fast
+
             local frameCounter = 0
             while superJumpEnabled do
                 frameCounter = frameCounter + 1
@@ -46,19 +50,19 @@ local function toggleGodMode(enabled)
     SetEntityInvincible(PlayerPedId(), enabled)
 end
 
--- Calculated in python using sklearn.linear_model.LinearRegression with the points:
--- H: 10, F: 20
--- H: 150, F: 250
+
+
+
 local function getFallImpulse(H)
     local coefficient = 1.6428571428571428
     local intercept = 3.5714285714285836
     return coefficient * H + intercept
 end
 
--- NOTE: this depends on toggleGodMode(false) running _first_ before disabling noclip
+
 local function disableRagdollingWhileFall()
     CreateThread(function()
-        -- Check if ped is too close to the ground
+
         local ped = PlayerPedId()
         local pedHeight = GetEntityHeightAboveGround(ped)
         if pedHeight == nil or pedHeight < 4.0 then
@@ -66,35 +70,35 @@ local function disableRagdollingWhileFall()
             return
         end
 
-        -- Disable ragdolling
+
         local pid = PlayerId()
         SetEntityInvincible(ped, true)
         if IS_FIVEM then
             SetPlayerFallDistance(pid, 9000.0)
         else
-            SetRagdollBlockingFlags(ped, (1 << 9)) --RBF_FALLING 
+            SetRagdollBlockingFlags(ped, (1 << 9))
         end
 
-        -- Fall from big heights take forever, so force the ped down
-        -- Note, force is clamped to -250.0 by the engine
-        -- Note2, this needs to be applied before the fall starts
+
+
+
         local downForce = getFallImpulse(pedHeight)
         ApplyForceToEntity(
             ped,
-            3,                             --MaxForceRot2
-            vector3(0.0, 0.0, -downForce), --force
-            vector3(0.0, 0.0, 0.0),        --offset
-            0,                             --boneIndex
-            true,                          --isDirectionRel
-            true,                          --ignoreUpVec
-            true,                          --isForceRel
-            false,                         --p12
-            true                           --p13
+            3,
+            vector3(0.0, 0.0, -downForce),
+            vector3(0.0, 0.0, 0.0),
+            0,
+            true,
+            true,
+            true,
+            false,
+            true
         )
         debugPrint('Ped should fall, applying down force:', downForce)
 
-        --Await for ped to start falling for up to 1 second
-        --If it doesn't, asume that it is not going to fall and return
+
+
         local fallAwaitLimit = 1000
         local fallAwaitStep = 25
         local fallAwaitElapsed = 0
@@ -110,20 +114,20 @@ local function disableRagdollingWhileFall()
         end
         debugPrint('Ped is falling, disabling ragdolling')
 
-        -- Wait until ped stops falling
+
         repeat
             Wait(50)
         until not IsPedFalling(ped)
         debugPrint('Ped stopped falling, re-enabling ragdolling')
 
-        -- Re-enable ragdolling
-        Wait(750) --Probably not needed, but just in case
+
+        Wait(750)
         debugPrint('Re-enabling ragdolling')
         SetEntityInvincible(ped, false)
         if IS_FIVEM then
             SetPlayerFallDistance(pid, -1)
         else
-            ClearRagdollBlockingFlags(ped, (1 << 9)) --RBF_FALLING 
+            ClearRagdollBlockingFlags(ped, (1 << 9))
         end
     end)
 end
@@ -167,7 +171,7 @@ local function toggleFreecam(enabled)
                 setLocallyInvisibleFunc(ped, true)
                 if freecamVeh > 0 then
                     if DoesEntityExist(freecamVeh) then
-                        setLocallyInvisibleFunc(freecamVeh, true) -- only works for players in RedM, but to prevent errors.
+                        setLocallyInvisibleFunc(freecamVeh, true)
                     else
                         freecamVeh = 0
                     end
@@ -185,11 +189,11 @@ local function toggleFreecam(enabled)
                 FreezeEntityPosition(freecamVeh, false)
 
                 if isVehAHorse then
-                    Citizen.InvokeNative(0x028F76B6E78246EB, ped, freecamVeh, -1) --SetPedOntoMount
+                    Citizen.InvokeNative(0x028F76B6E78246EB, ped, freecamVeh, -1)
                 else
                     SetEntityAlpha(freecamVeh, 125)
                     SetPedIntoVehicle(ped, freecamVeh, -1)
-                    local persistVeh = freecamVeh --since freecamVeh is erased down below
+                    local persistVeh = freecamVeh
                     CreateThread(function()
                         Wait(2000)
                         ResetEntityAlpha(persistVeh)
@@ -207,7 +211,7 @@ local function toggleFreecam(enabled)
         if IS_FIVEM then
             SetGameplayCamRelativeHeading(0)
         else
-            Citizen.InvokeNative(0x14F3947318CA8AD2, 0.0, 0.0) -- SetThirdPersonCamRelativeHeadingLimitsThisUpdate
+            Citizen.InvokeNative(0x14F3947318CA8AD2, 0.0, 0.0)
         end
         if freecamVeh == 0 then
             disableRagdollingWhileFall()
@@ -226,11 +230,11 @@ local function toggleFreecam(enabled)
 end
 
 
--- Ask server for playermode change and sends nearby playerlist
+
 local function askChangePlayerMode(mode)
     debugPrint("Requesting player mode change to " .. mode)
 
-    -- get nearby players to receive the ptfx sync event
+
     local players = GetActivePlayers()
     local nearbyPlayers = {}
     for _, player in ipairs(players) do
@@ -240,7 +244,7 @@ local function askChangePlayerMode(mode)
     TriggerServerEvent('txsv:req:changePlayerMode', mode, nearbyPlayers)
 end
 
--- NoClip toggle keybind
+
 RegisterCommand('txAdmin:menu:noClipToggle', function()
     if not menuIsAccessible then return end
     if not DoesPlayerHavePerm(menuPermissions, 'players.playermode') then
@@ -249,30 +253,30 @@ RegisterCommand('txAdmin:menu:noClipToggle', function()
     askChangePlayerMode(noClipEnabled and 'none' or 'noclip')
 end)
 
--- Menu callback to change the player mode
+
 RegisterSecureNuiCallback('playerModeChanged', function(mode, cb)
     askChangePlayerMode(mode)
     cb({})
 end)
 
--- [[ Player mode changed cb event ]]
+
 RegisterNetEvent('txcl:setPlayerMode', function(mode, ptfx)
     if ptfx then
         CreatePlayerModePtfxLoop(PlayerPedId(), true)
     end
 
-    --FIXME: Refactor this file:
-    -- * keep state of the current game mode in a var
-    -- * when changing mode, disable the current mode
-    -- * and only then enable the new mode
-    -- * separate the noclip enable and disable functions
-    -- * rename "freecam" to "noclip" in the code
 
-    --NOTE: always do the toggleX(true) at the bottom to prevent
-    --conflict with some other native like toggleGodMode(false) after toggleFreecam(true)
-    --which disables the SetEntityInvincible(true)
 
-    --FIXME: for now, always disable godmode before disabling noclip
+
+
+
+
+
+
+
+
+
+
     if mode == 'godmode' then
         toggleFreecam(false)
         toggleSuperJump(false)
