@@ -10,7 +10,7 @@ AmirALiZzZ
 try {
     if (!IsDuplicityVersion()) throw new Error();
 } catch (error) {
-    console.log('txAdmin must be run inside FXServer in monitor mode!');
+    console.log('atAdmin must be run inside FXServer in monitor mode!');
     process.exit(999);
 }
 
