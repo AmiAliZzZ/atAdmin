@@ -6,10 +6,10 @@ AmirALiZzZ
 
 
 
-author 'Tabarra'
-description 'The official FiveM/RedM server web/in-game management platform.'
-repository 'https://github.com/tabarra/txAdmin'
-version '7.3.7'
+author 'AmirALiZz'
+description 'The VMP server web/in-game management platform.'
+repository 'https://github.com/AmiAliZzZ/atAdmin'
+version '3.1'
 ui_label 'txAdmin'
 
 rdr3_warning 'I acknowledge that this is a prerelease build of RedM, and I am aware my resources *will* become incompatible once RedM ships.'
